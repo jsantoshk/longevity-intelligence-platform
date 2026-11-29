@@ -1,6 +1,8 @@
 """Serve the Longevity Intelligence Platform (LIP) API Gateway, Hybrid Router, and local AI engine."""
 
 import json
+import importlib.util
+from fastapi.responses import HTMLResponse
 import os
 import sqlite3
 import re
@@ -2143,6 +2145,67 @@ def _ensure_ea_schema(conn) -> None:
             )
     conn.commit()
 
+
+
+_vitai_ea_mod = None
+
+
+def _get_vitai_ea():
+    global _vitai_ea_mod
+    if _vitai_ea_mod is None:
+        mod_path = ROOT / "vitai_ea" / "vitai_ea_slice.py"
+        spec = importlib.util.spec_from_file_location("vitai_ea_slice", str(mod_path))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.init_db()
+        _vitai_ea_mod = mod
+    return _vitai_ea_mod
+
+
+@app.get("/ea", response_class=HTMLResponse)
+def ea_ui_page():
+    return HTMLResponse(_get_vitai_ea().HTML_PAGE)
+
+
+@app.get("/api/profiles")
+def ea_ui_profiles():
+    return _get_vitai_ea().get_profiles()
+
+
+@app.get("/api/ea/questions")
+def ea_ui_questions(setting: str = "Care Home", profile: str = "dementia"):
+    return _get_vitai_ea().get_questions(setting, profile)
+
+
+@app.get("/api/ea/action-plan")
+def ea_ui_action_plan(setting: str = "Care Home", profile: str = "dementia"):
+    mod = _get_vitai_ea()
+    return mod._apply_lip_plan(mod.get_action_plan(profile, setting), profile, setting)
+
+
+@app.post("/api/ea/responses")
+def ea_ui_save_responses(body: dict):
+    return _get_vitai_ea().save_responses(
+        body.get("profile", "dementia"),
+        body.get("setting", "Care Home"),
+        body.get("responses", []),
+    )
+
+
+@app.post("/api/ea/load-sample")
+def ea_ui_load_sample(body: dict):
+    return _get_vitai_ea().load_sample_scores(
+        body.get("profile", "dementia"),
+        body.get("setting", "Care Home"),
+    )
+
+
+@app.post("/api/ea/discovery")
+def ea_ui_discovery(body: dict):
+    return _get_vitai_ea().run_discovery(
+        body.get("profile", "dementia"),
+        body.get("setting", "Care Home"),
+    )
 
 @app.get("/api/ea/settings")
 def ea_settings():
