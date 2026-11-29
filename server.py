@@ -2162,6 +2162,10 @@ def _get_vitai_ea():
     return _vitai_ea_mod
 
 
+from routers.core import router as core_router, init_core_tables
+init_core_tables(DATABASE_URL)
+app.include_router(core_router)
+
 @app.get("/ea", response_class=HTMLResponse)
 def ea_ui_page():
     return HTMLResponse(_get_vitai_ea().HTML_PAGE)
