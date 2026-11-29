@@ -1,3 +1,5 @@
+import os
+import re
 import json
 import sqlite3
 from datetime import datetime, timezone
@@ -45,10 +47,125 @@ SEED_POSTCODES = [
     ]), "Town-centre residential zone; pharmacy within 300m."),
 ]
 
+import uuid as _uuid
+import psycopg
+from psycopg.rows import dict_row as _dict_row
+
+_PG_DSN = os.environ.get("DATABASE_URL") or os.environ.get("LIP_DATABASE_URL") or ""
+
+
+def set_database_url(dsn: str):
+    global _PG_DSN
+    if dsn:
+        _PG_DSN = dsn
+
+
+def _translate_sql(sql: str) -> str:
+    s = sql.replace("?", "%s")
+    s = re.sub(r"\bprofiles\b", "ea_ui_profiles", s)
+    s = re.sub(r"\bpostcode_resources\b", "ea_postcode_resources", s)
+    s = re.sub(r"\bea_responses\b", "ea_ui_responses", s)
+    s = re.sub(r"\bevent_logs\b", "ea_event_logs", s)
+    s = re.sub(r"\bapp_state\b", "ea_app_state", s)
+    if "INSERT OR IGNORE INTO ea_ui_profiles" in s:
+        s = s.replace("INSERT OR IGNORE INTO", "INSERT INTO") + " ON CONFLICT (profile_key) DO NOTHING"
+    elif "INSERT OR REPLACE INTO ea_postcode_resources" in s:
+        s = s.replace("INSERT OR REPLACE INTO", "INSERT INTO") + (
+            " ON CONFLICT (postcode) DO UPDATE SET "
+            "district=EXCLUDED.district, resources_json=EXCLUDED.resources_json, env_note=EXCLUDED.env_note"
+        )
+    elif "INSERT OR REPLACE INTO ea_app_state" in s:
+        s = s.replace("INSERT OR REPLACE INTO", "INSERT INTO") + (
+            " ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value"
+        )
+    elif "INSERT OR REPLACE INTO ea_ui_responses" in s:
+        s = s.replace("INSERT OR REPLACE INTO", "INSERT INTO") + (
+            " ON CONFLICT (profile_key, setting, item_code) DO UPDATE SET "
+            "score=EXCLUDED.score, note=EXCLUDED.note"
+        )
+    return s
+
+
+class _PgConn:
+    def __init__(self):
+        self._conn = psycopg.connect(_PG_DSN, row_factory=_dict_row)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        if exc_type is None:
+            self._conn.commit()
+        else:
+            self._conn.rollback()
+        self._conn.close()
+
+    def execute(self, sql: str, params=()):
+        cur = self._conn.cursor()
+        pg_sql = _translate_sql(sql)
+        cur.execute(pg_sql, params)
+        # Mirror Dementia360-EA event logs into LIP Core lip_signals
+        if "INSERT INTO ea_event_logs" in pg_sql and len(params) >= 3:
+            try:
+                _pid = f"ea_{params[1]}"
+                cur.execute(
+                    """INSERT INTO lip_signals (signal_id, person_id, source_client, signal_type, severity, summary, payload_json)
+                       VALUES (%s, %s, 'dementia360-ea', 'ea_event', 'info', %s, '{}'::jsonb)
+                       ON CONFLICT DO NOTHING""",
+                    (f"sig_{_uuid.uuid4().hex[:12]}", _pid, str(params[2])),
+                )
+            except Exception:
+                pass
+        return cur
+
+    def executemany(self, sql: str, seq):
+        cur = self._conn.cursor()
+        cur.executemany(_translate_sql(sql), seq)
+        return cur
+
+    def executescript(self, _script: str):
+        cur = self._conn.cursor()
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS ea_ui_profiles (
+                profile_key TEXT PRIMARY KEY,
+                preferred_name TEXT NOT NULL,
+                postcode TEXT NOT NULL,
+                district TEXT NOT NULL,
+                active_setting TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS ea_postcode_resources (
+                postcode TEXT PRIMARY KEY,
+                district TEXT NOT NULL,
+                resources_json TEXT NOT NULL,
+                env_note TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS ea_ui_responses (
+                profile_key TEXT NOT NULL,
+                setting TEXT NOT NULL,
+                item_code TEXT NOT NULL,
+                score INTEGER CHECK (score BETWEEN 1 AND 5 OR score IS NULL),
+                note TEXT DEFAULT '',
+                PRIMARY KEY (profile_key, setting, item_code)
+            );
+            CREATE TABLE IF NOT EXISTS ea_event_logs (
+                id SERIAL PRIMARY KEY,
+                timestamp TEXT NOT NULL,
+                profile_key TEXT NOT NULL,
+                summary TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS ea_app_state (
+                key TEXT PRIMARY KEY,
+                value TEXT
+            );
+        """)
+        return cur
+
+    def commit(self):
+        self._conn.commit()
+
+
 def get_db():
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
+    return _PgConn()
 
 def now_hms():
     return datetime.now(timezone.utc).strftime("%H:%M:%S")
@@ -101,6 +218,13 @@ def init_db():
         """)
         conn.executemany("INSERT OR IGNORE INTO profiles VALUES (?, ?, ?, ?, ?)", SEED_PROFILES)
         conn.executemany("INSERT OR REPLACE INTO postcode_resources VALUES (?, ?, ?, ?)", SEED_POSTCODES)
+        for pk, pname, pcode, dist, aset in SEED_PROFILES:
+            conn._conn.cursor().execute(
+                """INSERT INTO lip_persons (person_id, preferred_name, postcode, metadata_json)
+                   VALUES (%s, %s, %s, %s::jsonb)
+                   ON CONFLICT (person_id) DO NOTHING""",
+                (f"ea_{pk}", pname, pcode, json.dumps({"district": dist, "active_setting": aset, "source": "dementia360-ea"})),
+            )
 
 def get_profiles():
     with get_db() as conn:

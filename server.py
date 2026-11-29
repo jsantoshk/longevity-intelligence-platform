@@ -2157,6 +2157,7 @@ def _get_vitai_ea():
         spec = importlib.util.spec_from_file_location("vitai_ea_slice", str(mod_path))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
+        mod.set_database_url(DATABASE_URL)
         mod.init_db()
         _vitai_ea_mod = mod
     return _vitai_ea_mod
