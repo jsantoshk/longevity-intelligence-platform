@@ -853,7 +853,7 @@ HTML_PAGE = """<!doctype html>
         <ul class="vitai-recs" id="vitai-recs"></ul>
         <div class="voice-status" id="voice-status">Voice ready (en-GB)</div>
         <details class="trace">
-          <summary>View Vitai Decision Trace (SQLite Log)</summary>
+          <summary>View Vitai Decision Trace (LIP PostgreSQL Log)</summary>
           <div class="trace-box" id="decision-trace"></div>
         </details>
       </div>
@@ -1249,6 +1249,76 @@ class Handler(BaseHTTPRequestHandler):
 
     def log_message(self, format, *args):
         return
+
+# --- AUTO_BRIEF_CACHE_AND_BG_REFRESH ---
+import threading as _ea_threading
+from datetime import datetime as _ea_dt, timezone as _ea_tz
+
+def _ensure_brief_cache_table():
+    with get_conn() as conn:
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS ea_brief_cache ("
+            "cache_key TEXT PRIMARY KEY, "
+            "payload_json TEXT NOT NULL, "
+            "updated_at TEXT NOT NULL)"
+        )
+        conn.commit()
+
+def _save_cached_brief(profile: str, setting: str, res: dict):
+    try:
+        _ensure_brief_cache_table()
+        key = f"{profile}::{setting}"
+        now = _ea_dt.now(_ea_tz.utc).isoformat()
+        sql = (
+            "INSERT INTO ea_brief_cache (cache_key, payload_json, updated_at) "
+            "VALUES (?, ?, ?) "
+            "ON CONFLICT (cache_key) DO UPDATE SET "
+            "payload_json = EXCLUDED.payload_json, updated_at = EXCLUDED.updated_at"
+        )
+        with get_conn() as conn:
+            conn.execute(sql, (key, json.dumps(res), now))
+            conn.commit()
+    except Exception:
+        pass
+
+def _load_cached_brief(profile: str, setting: str):
+    try:
+        _ensure_brief_cache_table()
+        key = f"{profile}::{setting}"
+        with get_conn() as conn:
+            row = conn.execute(
+                "SELECT payload_json FROM ea_brief_cache WHERE cache_key = ?",
+                (key,),
+            ).fetchone()
+        if row:
+            raw = row["payload_json"] if isinstance(row, dict) else row[0]
+            return json.loads(raw)
+    except Exception:
+        pass
+    return None
+
+_orig_run_discovery = run_discovery
+def run_discovery(profile: str, setting: str):
+    res = _orig_run_discovery(profile, setting)
+    if isinstance(res, dict):
+        _save_cached_brief(profile, setting, res)
+    return res
+
+_orig_apply_lip_plan = _apply_lip_plan
+def _apply_lip_plan(plan: dict, profile: str, setting: str):
+    out = _orig_apply_lip_plan(plan, profile, setting)
+    cached = _load_cached_brief(profile, setting)
+    if isinstance(out, dict) and isinstance(cached, dict):
+        for field in ("proactive_brief", "brief", "synthesis", "vitai_brief", "summary"):
+            if cached.get(field):
+                out[field] = cached[field]
+    return out
+
+_orig_save_responses = save_responses
+def save_responses(profile: str, setting: str, responses: list):
+    res = _orig_save_responses(profile, setting, responses)
+    _ea_threading.Thread(target=run_discovery, args=(profile, setting), daemon=True).start()
+    return res
 
 if __name__ == "__main__":
     init_db()
