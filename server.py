@@ -2,6 +2,7 @@
 
 import json
 import os
+import sqlite3
 import re
 import secrets
 import threading
@@ -2044,6 +2045,423 @@ def get_admin_analytics():
             }
             for r in recent_docs
         ],
+    }
+
+
+class EaAssessmentCreate(BaseModel):
+    setting: str
+    resident_ref: str = ""
+    space_label: str = ""
+    agent_id: int | None = None
+
+
+class EaResponseItem(BaseModel):
+    item_code: str
+    score: int | None = None
+    note: str = ""
+
+
+class EaResponsesUpdate(BaseModel):
+    responses: list[EaResponseItem]
+
+
+class EaPlanRequest(BaseModel):
+    channel: str = "mobile"
+    agent_id: int | None = None
+    run_discovery: bool = True
+
+
+def _ensure_ea_schema(conn) -> None:
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS ea_questions (
+            setting TEXT NOT NULL,
+            item_code TEXT NOT NULL,
+            criterion_num INTEGER NOT NULL,
+            criterion_section TEXT NOT NULL,
+            question_text TEXT NOT NULL,
+            rationale TEXT NOT NULL DEFAULT '',
+            PRIMARY KEY (setting, item_code)
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS ea_assessments (
+            id TEXT PRIMARY KEY,
+            setting TEXT NOT NULL,
+            resident_ref TEXT NOT NULL DEFAULT '',
+            space_label TEXT NOT NULL DEFAULT '',
+            agent_id INTEGER,
+            plan_json JSONB,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS ea_responses (
+            assessment_id TEXT NOT NULL REFERENCES ea_assessments(id) ON DELETE CASCADE,
+            setting TEXT NOT NULL,
+            item_code TEXT NOT NULL,
+            score INTEGER CHECK (score BETWEEN 1 AND 5 OR score IS NULL),
+            note TEXT NOT NULL DEFAULT '',
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            PRIMARY KEY (assessment_id, setting, item_code),
+            FOREIGN KEY (setting, item_code) REFERENCES ea_questions(setting, item_code)
+        )
+        """
+    )
+
+    existing_count = conn.execute("SELECT COUNT(*) FROM ea_questions").fetchone()[0]
+    sqlite_path = ROOT / "vitai_ea" / "vitai_ea.db"
+    if existing_count == 0 and sqlite_path.exists():
+        sc = sqlite3.connect(str(sqlite_path))
+        try:
+            q_rows = sc.execute(
+                """
+                SELECT setting, item_code, criterion_num, criterion_section,
+                       question_text, COALESCE(rationale, '')
+                FROM ea_questions
+                ORDER BY setting, criterion_num, item_code
+                """
+            ).fetchall()
+        finally:
+            sc.close()
+
+        if q_rows:
+            cur = conn.cursor()
+            cur.executemany(
+                """
+                INSERT INTO ea_questions
+                    (setting, item_code, criterion_num, criterion_section, question_text, rationale)
+                VALUES (%s, %s, %s, %s, %s, %s)
+                ON CONFLICT (setting, item_code) DO NOTHING
+                """,
+                q_rows,
+            )
+    conn.commit()
+
+
+@app.get("/api/ea/settings")
+def ea_settings():
+    with _connect() as conn:
+        _ensure_ea_schema(conn)
+        rows = conn.execute(
+            """
+            SELECT setting, COUNT(*) AS item_count
+            FROM ea_questions
+            GROUP BY setting
+            ORDER BY setting ASC
+            """
+        ).fetchall()
+    return {
+        "settings": [{"setting": r[0], "count": r[1]} for r in rows],
+        "total_items": sum(r[1] for r in rows),
+    }
+
+
+@app.get("/api/ea/items")
+def ea_items(setting: str = "", search: str = "", domain: str = ""):
+    where = []
+    params = []
+    if setting.strip():
+        where.append("setting = %s")
+        params.append(setting.strip())
+    if domain.strip():
+        where.append("criterion_section ILIKE %s")
+        params.append(f"%{domain.strip()}%")
+    if search.strip():
+        like = f"%{search.strip()}%"
+        where.append("(item_code ILIKE %s OR criterion_section ILIKE %s OR question_text ILIKE %s OR rationale ILIKE %s)")
+        params.extend([like, like, like, like])
+    where_sql = ("WHERE " + " AND ".join(where)) if where else ""
+
+    with _connect() as conn:
+        _ensure_ea_schema(conn)
+        rows = conn.execute(
+            f"""
+            SELECT setting, item_code, criterion_num, criterion_section, question_text, rationale
+            FROM ea_questions
+            {where_sql}
+            ORDER BY setting ASC, criterion_num ASC, item_code ASC
+            """,
+            tuple(params),
+        ).fetchall()
+    return {
+        "items": [
+            {
+                "setting": r[0],
+                "item_code": r[1],
+                "criterion_num": r[2],
+                "domain": r[3],
+                "question": r[4],
+                "rationale": r[5],
+            }
+            for r in rows
+        ],
+        "total": len(rows),
+    }
+
+
+@app.post("/api/ea/assessments")
+def ea_create_assessment(body: EaAssessmentCreate):
+    setting = body.setting.strip()
+    if not setting:
+        raise HTTPException(status_code=400, detail="setting is required")
+    assessment_id = f"ea_{uuid.uuid4().hex[:12]}"
+    with _connect() as conn:
+        _ensure_ea_schema(conn)
+        valid = conn.execute("SELECT 1 FROM ea_questions WHERE setting = %s LIMIT 1", (setting,)).fetchone()
+        if not valid:
+            raise HTTPException(status_code=404, detail=f"Unknown setting: {setting}")
+        row = conn.execute(
+            """
+            INSERT INTO ea_assessments (id, setting, resident_ref, space_label, agent_id)
+            VALUES (%s, %s, %s, %s, %s)
+            RETURNING id, setting, resident_ref, space_label, agent_id, created_at
+            """,
+            (assessment_id, setting, body.resident_ref.strip(), body.space_label.strip(), body.agent_id),
+        ).fetchone()
+        conn.commit()
+    return {
+        "assessment_id": row[0],
+        "setting": row[1],
+        "resident_ref": row[2],
+        "space_label": row[3],
+        "agent_id": row[4],
+        "created_at": row[5].isoformat() if row[5] else None,
+    }
+
+
+@app.put("/api/ea/assessments/{assessment_id}/responses")
+def ea_save_responses(assessment_id: str, body: EaResponsesUpdate):
+    with _connect() as conn:
+        _ensure_ea_schema(conn)
+        assess = conn.execute("SELECT id, setting FROM ea_assessments WHERE id = %s", (assessment_id,)).fetchone()
+        if not assess:
+            raise HTTPException(status_code=404, detail="Assessment not found")
+        setting = assess[1]
+        saved = 0
+        for item in body.responses:
+            code = item.item_code.strip()
+            if not code:
+                continue
+            conn.execute(
+                """
+                INSERT INTO ea_responses (assessment_id, setting, item_code, score, note, updated_at)
+                VALUES (%s, %s, %s, %s, %s, NOW())
+                ON CONFLICT (assessment_id, setting, item_code)
+                DO UPDATE SET score = EXCLUDED.score, note = EXCLUDED.note, updated_at = NOW()
+                """,
+                (assessment_id, setting, code, item.score, item.note.strip()),
+            )
+            saved += 1
+        conn.execute("UPDATE ea_assessments SET updated_at = NOW() WHERE id = %s", (assessment_id,))
+        conn.commit()
+    return {"assessment_id": assessment_id, "saved_count": saved}
+
+
+@app.post("/api/ea/assessments/{assessment_id}/plan")
+def ea_generate_plan(assessment_id: str, body: EaPlanRequest):
+    with _connect() as conn:
+        _ensure_ea_schema(conn)
+        assess = conn.execute(
+            "SELECT id, setting, resident_ref, space_label, agent_id FROM ea_assessments WHERE id = %s",
+            (assessment_id,),
+        ).fetchone()
+        if not assess:
+            raise HTTPException(status_code=404, detail="Assessment not found")
+
+        setting = assess[1]
+        resident_ref = assess[2]
+        space_label = assess[3]
+        effective_agent_id = body.agent_id if body.agent_id is not None else assess[4]
+
+        resp_rows = conn.execute(
+            """
+            SELECT r.item_code, r.score, r.note, q.criterion_section, q.question_text, q.rationale
+            FROM ea_responses r
+            JOIN ea_questions q ON q.setting = r.setting AND q.item_code = r.item_code
+            WHERE r.assessment_id = %s
+            ORDER BY q.criterion_num ASC, r.item_code ASC
+            """,
+            (assessment_id,),
+        ).fetchall()
+
+        guardrail_rows = conn.execute(
+            "SELECT name, rule_text FROM lip_guardrails WHERE enabled = TRUE ORDER BY id ASC"
+        ).fetchall()
+
+        persona_prompt = ""
+        agent_name = "LIP Core Advisor"
+        if effective_agent_id is not None:
+            ag = conn.execute(
+                """
+                SELECT a.name, p.system_prompt
+                FROM lip_agents a
+                LEFT JOIN lip_personas p ON p.id = a.persona_id
+                WHERE a.id = %s
+                """,
+                (effective_agent_id,),
+            ).fetchone()
+            if ag:
+                agent_name = ag[0]
+                persona_prompt = ag[1] or ""
+
+    low_items = [
+        {
+            "item_code": r[0],
+            "score": r[1],
+            "note": r[2],
+            "domain": r[3],
+            "question": r[4],
+            "rationale": r[5],
+        }
+        for r in resp_rows
+        if r[1] is not None and r[1] <= 2
+    ]
+
+    scored = [r[1] for r in resp_rows if r[1] is not None]
+    mean_score = round(sum(scored) / len(scored), 2) if scored else None
+    overall_pct = int(round((mean_score / 5.0) * 100)) if mean_score is not None else 0
+
+    prompt_parts = [
+        f"You are {agent_name} generating a Dementia360-EA environmental action plan for {setting}.",
+        f"Resident reference: {resident_ref or 'Unspecified'}. Space: {space_label or 'General'}.",
+        f"Channel format: {body.channel}.",
+    ]
+    if persona_prompt:
+        prompt_parts.append(f"Persona instructions: {persona_prompt}")
+    if guardrail_rows:
+        rules_str = "; ".join(f"{g[0]}: {g[1]}" for g in guardrail_rows)
+        prompt_parts.append(f"Mandatory guardrails: {rules_str}")
+    prompt_parts.append("Priority low-scoring items (score <= 2): " + json.dumps(low_items[:12]))
+    prompt_parts.append(
+        "Provide a clear, practical proactive brief and prioritized environmental adjustments using British English (en-GB)."
+    )
+
+    brief_text = ""
+    if body.run_discovery:
+        try:
+            chat_res = chat(
+                ChatRequest(
+                    message="\\n".join(prompt_parts),
+                    channel=body.channel,
+                    agent_id=effective_agent_id,
+                )
+            )
+            brief_text = chat_res.get("reply", "") if isinstance(chat_res, dict) else ""
+        except Exception as exc:
+            brief_text = f"Summary generated from {len(low_items)} priority items (fallback mode: {exc})."
+
+    if not brief_text:
+        if low_items:
+            top_domains = ", ".join(sorted({x["domain"] for x in low_items}))
+            brief_text = (
+                f"Assessment for {setting} ({space_label or 'space'}) identified {len(low_items)} priority items "
+                f"across {top_domains}. Address low-scoring cues first to reduce confusion and support independence."
+            )
+        else:
+            brief_text = (
+                f"Assessment for {setting} ({space_label or 'space'}) recorded {len(resp_rows)} responses "
+                f"with no low-scoring items (score <= 2) flagged."
+            )
+
+    actions = [
+        {
+            "item_code": x["item_code"],
+            "domain": x["domain"],
+            "score": x["score"],
+            "recommendation": x["note"] or x["rationale"] or x["question"],
+        }
+        for x in low_items
+    ]
+
+    trace = {
+        "setting": setting,
+        "agent_id": effective_agent_id,
+        "agent_name": agent_name,
+        "channel": body.channel,
+        "responses_evaluated": len(resp_rows),
+        "priority_count": len(low_items),
+        "mean_score": mean_score,
+        "overall_pct": overall_pct,
+        "applied_guardrails": [g[0] for g in guardrail_rows],
+    }
+
+    plan_payload = {
+        "brief": brief_text,
+        "actions": actions,
+        "applied_guardrails": [g[0] for g in guardrail_rows],
+        "voice_lang": "en-GB",
+        "trace": trace,
+    }
+
+    with _connect() as conn:
+        conn.execute(
+            """
+            UPDATE ea_assessments
+            SET plan_json = %s::jsonb, agent_id = COALESCE(%s, agent_id), updated_at = NOW()
+            WHERE id = %s
+            """,
+            (json.dumps(plan_payload), effective_agent_id, assessment_id),
+        )
+        conn.commit()
+
+    return {"assessment_id": assessment_id, **plan_payload}
+
+
+@app.get("/api/ea/assessments/{assessment_id}")
+def ea_get_assessment(assessment_id: str):
+    with _connect() as conn:
+        _ensure_ea_schema(conn)
+        assess = conn.execute(
+            """
+            SELECT id, setting, resident_ref, space_label, agent_id, plan_json, created_at, updated_at
+            FROM ea_assessments
+            WHERE id = %s
+            """,
+            (assessment_id,),
+        ).fetchone()
+        if not assess:
+            raise HTTPException(status_code=404, detail="Assessment not found")
+        resp_rows = conn.execute(
+            """
+            SELECT r.item_code, r.score, r.note, r.updated_at, q.criterion_section, q.question_text
+            FROM ea_responses r
+            LEFT JOIN ea_questions q ON q.setting = r.setting AND q.item_code = r.item_code
+            WHERE r.assessment_id = %s
+            ORDER BY q.criterion_num ASC NULLS LAST, r.item_code ASC
+            """,
+            (assessment_id,),
+        ).fetchall()
+
+    plan_obj = assess[5] if isinstance(assess[5], dict) else (json.loads(assess[5]) if assess[5] else None)
+    return {
+        "assessment": {
+            "id": assess[0],
+            "setting": assess[1],
+            "resident_ref": assess[2],
+            "space_label": assess[3],
+            "agent_id": assess[4],
+            "created_at": assess[6].isoformat() if assess[6] else None,
+            "updated_at": assess[7].isoformat() if assess[7] else None,
+        },
+        "responses": [
+            {
+                "item_code": r[0],
+                "score": r[1],
+                "note": r[2],
+                "updated_at": r[3].isoformat() if r[3] else None,
+                "domain": r[4],
+                "question": r[5],
+            }
+            for r in resp_rows
+        ],
+        "plan": plan_obj,
+        "trace": (plan_obj or {}).get("trace"),
     }
 
 @app.post("/api/chat")
