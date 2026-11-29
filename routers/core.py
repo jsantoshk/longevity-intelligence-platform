@@ -195,3 +195,186 @@ def get_person_timeline(person_id: str, limit: int = 50):
             )
             signals = cur.fetchall()
     return {"person": person, "signal_count": len(signals), "timeline": signals}
+
+# --- Phase 7: Cross-Platform Proactive Brief ---
+
+def _ensure_briefs_table(cur):
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS lip_briefs (
+            brief_id TEXT PRIMARY KEY,
+            person_id TEXT NOT NULL REFERENCES lip_persons(person_id) ON DELETE CASCADE,
+            risk_level TEXT NOT NULL,
+            sources_used JSONB NOT NULL DEFAULT '[]'::jsonb,
+            brief_json JSONB NOT NULL,
+            created_at TIMESTAMPTZ DEFAULT NOW()
+        );
+    """)
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_lip_briefs_person ON lip_briefs(person_id, created_at DESC);")
+
+
+@router.post("/persons/{person_id}/brief")
+def generate_person_brief(person_id: str, limit: int = 25):
+    brief_id = f"brf_{uuid.uuid4().hex[:12]}"
+    with _get_conn() as conn:
+        with conn.cursor() as cur:
+            _ensure_briefs_table(cur)
+
+            cur.execute(
+                "SELECT person_id, preferred_name, postcode, solid_webid, metadata_json FROM lip_persons WHERE person_id=%s",
+                (person_id,),
+            )
+            person = cur.fetchone()
+            if not person:
+                raise HTTPException(status_code=404, detail=f"Unknown person_id: {person_id}")
+
+            cur.execute(
+                """SELECT signal_id, source_client, signal_type, severity, summary, payload_json, created_at
+                   FROM lip_signals
+                   WHERE person_id=%s
+                   ORDER BY created_at DESC
+                   LIMIT %s""",
+                (person_id, limit),
+            )
+            signals = cur.fetchall()
+
+            open_tasks = []
+            try:
+                cur.execute(
+                    """SELECT task_id, title, assigned_to, priority, status, due_date
+                       FROM lip_senior_hub_tasks
+                       WHERE person_id=%s AND status != 'done'
+                       ORDER BY created_at DESC""",
+                    (person_id,),
+                )
+                open_tasks = cur.fetchall()
+            except Exception:
+                conn.rollback()
+
+            sources_used = sorted({s["source_client"] for s in signals})
+            severities = [s["severity"] for s in signals]
+
+            if "critical" in severities:
+                risk_level = "critical"
+            elif "high" in severities:
+                risk_level = "high"
+            elif "medium" in severities:
+                risk_level = "medium"
+            else:
+                risk_level = "low"
+
+            # Cross-platform pattern detection
+            patterns = []
+            actions = []
+
+            night_vesta = [
+                s for s in signals
+                if s["source_client"] == "vesta360"
+                and ((s["payload_json"] or {}).get("is_night") or "night" in s["signal_type"])
+            ]
+            sleep_notes = [
+                s for s in signals
+                if s["source_client"] == "senior-hub"
+                and ("sleep" in s["signal_type"] or "disoriented" in s["summary"].lower() or "light" in s["summary"].lower())
+            ]
+            ea_hazards = [
+                s for s in signals
+                if s["source_client"] == "dementia360-ea"
+            ]
+            solid_consent = [
+                s for s in signals
+                if s["source_client"] == "solid-pod"
+            ]
+
+            if night_vesta and sleep_notes:
+                patterns.append({
+                    "pattern": "night_time_wandering_and_disorientation",
+                    "confidence": "high",
+                    "spokes": ["vesta360", "senior-hub"],
+                    "evidence": [night_vesta[0]["summary"], sleep_notes[0]["summary"]],
+                })
+                actions.append("Prioritize hallway lighting & night-time orientation cues; review door sensor alert thresholds.")
+
+            if ea_hazards:
+                patterns.append({
+                    "pattern": "environmental_assessment_risk",
+                    "confidence": "high",
+                    "spokes": ["dementia360-ea"],
+                    "evidence": [h["summary"] for h in ea_hazards[:2]],
+                })
+                actions.append("Address flagged Dementia360-EA environmental hazards before next routine review.")
+
+            if open_tasks:
+                high_tasks = [t for t in open_tasks if t["priority"] == "high"]
+                if high_tasks:
+                    actions.append(
+                        f"Follow up on {len(high_tasks)} open high-priority Senior Hub task(s): "
+                        + ", ".join(t["title"] for t in high_tasks[:3])
+                    )
+
+            if solid_consent or person.get("solid_webid"):
+                actions.append("Share updated brief with authorized care team via linked Solid Pod consent scopes.")
+
+            if not actions:
+                actions.append("Continue routine monitoring across connected spokes.")
+
+            name = person["preferred_name"]
+            narrative = (
+                f"Proactive Brief for {name} ({person_id}, {person['postcode']}): "
+                f"Overall risk is {risk_level.upper()} based on {len(signals)} signal(s) across "
+                f"{', '.join(sources_used) if sources_used else 'no active spokes'}. "
+                + (
+                    f"Detected {len(patterns)} cross-platform pattern(s) requiring attention. "
+                    if patterns else "No acute cross-platform risk clusters detected. "
+                )
+                + f"There are {len(open_tasks)} open care task(s)."
+            )
+
+            brief_payload = {
+                "brief_id": brief_id,
+                "person": person,
+                "risk_level": risk_level,
+                "signal_count": len(signals),
+                "sources_used": sources_used,
+                "correlated_patterns": patterns,
+                "open_tasks": open_tasks,
+                "recommended_actions": actions,
+                "narrative_brief": narrative,
+                "guardrails": {
+                    "non_diagnostic": True,
+                    "notice": "Decision-support brief only; not a clinical diagnosis. Escalate urgent safety or medical concerns to a qualified clinician or emergency services.",
+                    "solid_pod_linked": bool(person.get("solid_webid")),
+                },
+            }
+
+            cur.execute(
+                """INSERT INTO lip_briefs (brief_id, person_id, risk_level, sources_used, brief_json)
+                   VALUES (%s, %s, %s, %s::jsonb, %s::jsonb)
+                   RETURNING created_at""",
+                (brief_id, person_id, risk_level, json.dumps(sources_used), json.dumps(brief_payload)),
+            )
+            created_row = cur.fetchone()
+            brief_payload["created_at"] = (
+                created_row["created_at"].isoformat()
+                if hasattr(created_row["created_at"], "isoformat")
+                else str(created_row["created_at"])
+            )
+        conn.commit()
+    return brief_payload
+
+
+@router.get("/persons/{person_id}/briefs")
+def list_person_briefs(person_id: str, limit: int = 10):
+    with _get_conn() as conn:
+        with conn.cursor() as cur:
+            _ensure_briefs_table(cur)
+            cur.execute(
+                """SELECT brief_id, person_id, risk_level, sources_used, brief_json, created_at
+                   FROM lip_briefs
+                   WHERE person_id=%s
+                   ORDER BY created_at DESC
+                   LIMIT %s""",
+                (person_id, limit),
+            )
+            rows = cur.fetchall()
+        conn.commit()
+    return {"person_id": person_id, "brief_count": len(rows), "briefs": rows}
