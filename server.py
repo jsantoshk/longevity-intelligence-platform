@@ -2169,6 +2169,9 @@ app.include_router(core_router)
 from routers.solid import router as solid_router, init_solid_tables
 init_solid_tables(DATABASE_URL)
 app.include_router(solid_router)
+from routers.vesta import router as vesta_router, init_vesta_tables
+init_vesta_tables(DATABASE_URL)
+app.include_router(vesta_router)
 
 @app.get("/ea", response_class=HTMLResponse)
 def ea_ui_page():
