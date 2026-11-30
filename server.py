@@ -147,16 +147,26 @@ def _ensure_vector_and_gateway_schema(conn) -> None:
         )
 
 
+_EMBED_CACHE: dict[str, list[float]] = {}
+
 def _embed_text(text: str, prefix: str = "search_document: ") -> list[float] | None:
+    key = f"{prefix}{text[:4000]}"
+    if key in _EMBED_CACHE:
+        return _EMBED_CACHE[key]
     try:
         res = httpx.post(
             OLLAMA_EMBED_URL,
-            json={"model": EMBED_MODEL, "input": f"{prefix}{text[:4000]}"},
+            json={"model": EMBED_MODEL, "input": key, "keep_alive": "30m"},
             timeout=60,
         )
         res.raise_for_status()
         embeddings = res.json().get("embeddings") or []
-        return embeddings[0] if embeddings else None
+        if embeddings:
+            if len(_EMBED_CACHE) >= 256:
+                _EMBED_CACHE.clear()
+            _EMBED_CACHE[key] = embeddings[0]
+            return embeddings[0]
+        return None
     except Exception:
         return None
 
@@ -166,15 +176,33 @@ def _vec_literal(vec: list[float]) -> str:
 
 
 def _call_local_llm(system_prompt: str, user_prompt: str) -> str:
-    """Call local SLM via OpenAI-compatible API (supports both Ollama and vLLM)."""
+    """Call local SLM (uses native Ollama /api/chat for speed & keep_alive; falls back to OpenAI-compatible for vLLM)."""
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": user_prompt},
+    ]
+    if "11434" in LLM_BASE_URL:
+        ollama_host = LLM_BASE_URL.split("/v1")[0].rstrip("/")
+        res = httpx.post(
+            f"{ollama_host}/api/chat",
+            json={
+                "model": LLM_MODEL,
+                "messages": messages,
+                "stream": False,
+                "think": False,
+                "keep_alive": "30m",
+                "options": {"temperature": 0.2, "num_predict": 700},
+            },
+            timeout=180,
+        )
+        res.raise_for_status()
+        return res.json()["message"]["content"]
+
     res = httpx.post(
         f"{LLM_BASE_URL}/chat/completions",
         json={
             "model": LLM_MODEL,
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
+            "messages": messages,
             "temperature": 0.2,
         },
         timeout=180,
