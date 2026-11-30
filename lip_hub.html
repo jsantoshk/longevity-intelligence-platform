@@ -224,7 +224,45 @@ html.coga-contrast select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23facc15' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
 }
 
-</style>
+
+    .solid-panel { display: flex; flex-direction: column; gap: 10px; }
+    .solid-meta-row { font-size: 12px; color: var(--muted, #64748b); }
+    .solid-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--text, #1e293b); }
+    .solid-input {
+      width: 100%; box-sizing: border-box; padding: 7px 10px;
+      border: 1px solid var(--border, #e2e8f0); border-radius: 8px;
+      font-size: 12px; color: var(--text, #0f172a); background: #f8fafc;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .solid-input:focus { outline: none; border-color: #7c3aed; background: #ffffff; }
+    .solid-textarea { min-height: 76px; resize: vertical; font-family: inherit; line-height: 1.45; }
+    .solid-scopes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 2px; }
+    .solid-scope-pill {
+      display: flex; align-items: center; gap: 6px; padding: 5px 8px;
+      border: 1px solid var(--border, #e2e8f0); border-radius: 8px;
+      background: #f8fafc; font-size: 11.5px; font-weight: 500; cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .solid-scope-pill input { accent-color: #7c3aed; margin: 0; cursor: pointer; flex-shrink: 0; }
+    .solid-divider { border: 0; border-top: 1px solid var(--border, #e2e8f0); margin: 2px 0; }
+    .solid-btn-secondary {
+      width: 100%; padding: 8px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+      border: 1px solid #d8b4fe; background: #f5f3ff; color: #6d28d9; cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .solid-btn-secondary:hover { background: #ede9fe; border-color: #c4b5fd; }
+    .solid-btn-primary {
+      width: 100%; padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      border: none; background: linear-gradient(135deg, #7c3aed, #6d28d9); color: #ffffff;
+      cursor: pointer; white-space: nowrap; box-shadow: 0 2px 6px rgba(124, 58, 237, 0.25);
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .solid-btn-primary:hover { opacity: 0.94; }
+    .solid-btn-primary:active { transform: translateY(1px); }
+    .solid-status { font-size: 12px; font-weight: 500; color: #059669; }
+    .solid-status:empty { display: none; }
+
+  </style>
 </head>
 <body>
   <header>
@@ -417,12 +455,7 @@ html.coga-contrast select {
 
       const pod = allPods.find(p => p.person_id === personId);
       document.getElementById("solidExportLink").href = `/api/v1/solid/persons/${encodeURIComponent(personId)}/export`;
-      document.getElementById("solidCard").innerHTML = pod ? `
-        <ul class="clean">
-          <li><strong>WebID:</strong> <span style="word-break:break-all">${esc(pod.solid_webid)}</span></li>
-          <li><strong>Scopes:</strong> ${(pod.consent_scopes || []).map(s => `<span class="badge">${esc(s)}</span>`).join(" ")}</li>
-          <li><strong>Last Synced:</strong> ${esc(fmtTime(pod.last_synced_at))}</li>
-        </ul>` : "No Solid Pod linked for this person.";
+      renderSolidCard(personId, pod);
 
       const [timeline, briefs, vesta, hub] = await Promise.all([
         fetchJson(`/api/v1/core/persons/${encodeURIComponent(personId)}/timeline`),
@@ -504,6 +537,110 @@ html.coga-contrast select {
     }
 
     init();
+  
+    const SOLID_STANDARD_SCOPES = ["read:profile", "write:signals", "write:tasks", "write:notes"];
+
+    function renderSolidCard(personId, pod) {
+      const box = document.getElementById("solidCard");
+      const currentScopes = (pod && Array.isArray(pod.consent_scopes)) ? pod.consent_scopes : ["read:profile", "write:signals"];
+      const webIdVal = (pod && pod.solid_webid) ? pod.solid_webid : `https://pod.example/${personId}/profile/card#me`;
+      const baseUrlVal = (pod && pod.pod_base_url) ? pod.pod_base_url : `https://pod.example/${personId}/`;
+
+      const scopeChecks = SOLID_STANDARD_SCOPES.map(sc => {
+        const checked = currentScopes.includes(sc) ? "checked" : "";
+        return `<label class="solid-scope-pill" title="${esc(sc)}">
+          <input type="checkbox" class="solid-scope-cb" value="${esc(sc)}" ${checked} />
+          <span>${esc(sc)}</span>
+        </label>`;
+      }).join("");
+
+      const statusLine = pod
+        ? `<div class="solid-meta-row"><strong>Last Synced:</strong> ${esc(fmtTime(pod.last_synced_at) || "Just linked")}</div>`
+        : `<div class="solid-meta-row" style="color:#b45309;">No Solid Pod linked yet — configure below.</div>`;
+
+      box.innerHTML = `
+        <div class="solid-panel">
+          ${statusLine}
+          <label class="solid-field">
+            <span>WebID</span>
+            <input id="solidWebIdInput" class="solid-input" type="text" value="${esc(webIdVal)}" />
+          </label>
+          <label class="solid-field">
+            <span>Pod Base URL</span>
+            <input id="solidBaseUrlInput" class="solid-input" type="text" value="${esc(baseUrlVal)}" />
+          </label>
+          <div class="solid-field">
+            <span>Consent Scopes</span>
+            <div class="solid-scopes">${scopeChecks}</div>
+          </div>
+          <button id="solidSaveBtn" class="solid-btn-secondary" type="button">${pod ? "Save Consent & Pod" : "Link Solid Pod"}</button>
+          <div id="solidStatusMsg" class="solid-status"></div>
+          ${pod ? `
+          <hr class="solid-divider" />
+          <label class="solid-field">
+            <span>Pod Update Note</span>
+            <textarea id="solidIngestInput" class="solid-input solid-textarea" rows="3">Medication schedule updated in resident Solid Pod</textarea>
+          </label>
+          <button id="solidIngestBtn" class="solid-btn-primary" type="button">Sync Pod Update</button>` : ""}
+        </div>`;
+
+      document.getElementById("solidSaveBtn").onclick = () => saveSolidPod(personId, currentScopes);
+      const ingestBtn = document.getElementById("solidIngestBtn");
+      if (ingestBtn) ingestBtn.onclick = () => ingestSolidPod(personId);
+    }
+
+    async function saveSolidPod(personId, existingScopes) {
+      const msg = document.getElementById("solidStatusMsg");
+      const solid_webid = document.getElementById("solidWebIdInput").value.trim();
+      const pod_base_url = document.getElementById("solidBaseUrlInput").value.trim();
+      const checked = Array.from(document.querySelectorAll(".solid-scope-cb:checked")).map(cb => cb.value);
+      const extraScopes = (existingScopes || []).filter(s => !SOLID_STANDARD_SCOPES.includes(s));
+      const consent_scopes = Array.from(new Set([...checked, ...extraScopes]));
+
+      msg.textContent = "Saving...";
+      try {
+        const res = await fetch("/api/v1/solid/link", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ person_id: personId, solid_webid, pod_base_url, consent_scopes })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const podsData = await fetchJson("/api/v1/solid/pods");
+        allPods = Array.isArray(podsData) ? podsData : (podsData.pods || []);
+        await loadAll(personId);
+        const refreshedMsg = document.getElementById("solidStatusMsg");
+        if (refreshedMsg) refreshedMsg.textContent = "Saved ✓";
+      } catch (err) {
+        msg.textContent = "Save failed: " + err.message;
+      }
+    }
+
+    async function ingestSolidPod(personId) {
+      const msg = document.getElementById("solidStatusMsg");
+      const summary = document.getElementById("solidIngestInput").value.trim();
+      if (!summary) return;
+      msg.textContent = "Syncing...";
+      try {
+        const res = await fetch(`/api/v1/solid/persons/${encodeURIComponent(personId)}/ingest`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            signal_type: "solid_pod_update",
+            severity: "info",
+            summary,
+            resource_path: "/private/health/notes.ttl",
+            payload: { source: "lip_hub_ui" }
+          })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        await loadAll(personId);
+        const refreshedMsg = document.getElementById("solidStatusMsg");
+        if (refreshedMsg) refreshedMsg.textContent = "Pod synced to timeline ✓";
+      } catch (err) {
+        msg.textContent = "Sync failed: " + err.message;
+      }
+    }
+
   </script>
 </body>
 </html>

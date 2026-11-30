@@ -586,31 +586,103 @@ HTML_PAGE = """<!doctype html>
   <title>Dementia360-EA &amp; Vitai Core Intelligence | LIP</title>
   <style>
     :root {
-      --teal-dark: #0b4f63;
-      --teal-mid: #14748f;
-      --teal-soft: #e6f4f7;
-      --bg: #f4f7f9;
+      --teal-dark: #5b21b6;
+      --teal-mid: #7c3aed;
+      --teal-soft: #f3e8ff;
+      --accent: #7c3aed;
+      --accent-dark: #5b21b6;
+      --accent-soft: #f3e8ff;
+      --bg: #f6f6f2;
+      --surface: #ffffff;
+      --surface-soft: #faf9fc;
       --card: #ffffff;
-      --text: #16222f;
-      --muted: #526577;
-      --border: #d9e3ec;
-      --danger-bg: #fef2f2;
-      --danger-border: #fecaca;
-      --danger-text: #b91c1c;
-      --ok-bg: #ecfdf5;
-      --ok-text: #047857;
+      --ink: #160f30;
+      --text: #160f30;
+      --muted: #58526e;
+      --border: #e5e2ee;
+      --danger-bg: #ffe4e6;
+      --danger-border: #fecdd3;
+      --danger-text: #be123c;
+      --ok-bg: #dcfce7;
+      --ok-text: #059669;
+      --shadow: 0 8px 28px rgba(22, 15, 48, 0.06);
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); }
 
     .header {
-      background: linear-gradient(135deg, #083b4c 0%, var(--teal-dark) 100%);
-      color: #fff; padding: 16px 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-      box-shadow: 0 2px 10px rgba(8, 59, 76, 0.18);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      color: var(--ink);
+      padding: 14px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
     }
-    .header-title h1 { margin: 0; font-size: 20px; font-weight: 600; }
-    .header-title p { margin: 3px 0 0 0; font-size: 12.5px; color: #b9dce6; }
-    .header-badge { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); padding: 6px 12px; border-radius: 999px; font-size: 12px; }
+    .header-title h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--accent-dark);
+      text-transform: uppercase;
+    }
+    .header-title p {
+      margin: 2px 0 0 0;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .header-badge {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border: 1px solid #d8b4fe;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover {
+      border-color: #c9c2dc;
+      background: var(--surface-soft);
+    }
+    .nav-btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .nav-btn-accent:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+    }
 
     .stepper {
       max-width: 1080px; margin: 22px auto 0 auto; padding: 0 20px;
@@ -621,7 +693,7 @@ HTML_PAGE = """<!doctype html>
       padding: 12px 16px; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: all 0.15s ease;
     }
     .step-tab:hover { border-color: var(--teal-mid); }
-    .step-tab.active { border-color: var(--teal-dark); background: var(--teal-soft); box-shadow: 0 3px 10px rgba(11, 79, 99, 0.1); }
+    .step-tab.active { border-color: var(--teal-dark); background: var(--teal-soft); box-shadow: 0 3px 10px rgba(124, 58, 237, 0.12); }
     .step-num {
       width: 28px; height: 28px; border-radius: 50%; background: var(--border); color: var(--text);
       display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0;
@@ -631,7 +703,7 @@ HTML_PAGE = """<!doctype html>
     .step-info span { font-size: 11.5px; color: var(--muted); }
 
     .container { max-width: 1080px; margin: 18px auto 48px auto; padding: 0 20px; }
-    .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04); }
+    .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; box-shadow: var(--shadow); }
     .panel.active { display: block; }
     .panel h2 { margin: 0 0 6px 0; font-size: 18px; color: var(--teal-dark); }
     .panel-sub { margin: 0 0 20px 0; font-size: 13.5px; color: var(--muted); }
@@ -658,8 +730,8 @@ HTML_PAGE = """<!doctype html>
     }
     button:hover { background: #f1f5f9; }
     button.primary { background: var(--teal-dark); color: #fff; border-color: var(--teal-dark); }
-    button.primary:hover { background: #083b4c; }
-    button.secondary { background: var(--teal-soft); color: var(--teal-dark); border-color: #b2d8e2; }
+    button.primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+    button.secondary { background: var(--teal-soft); color: var(--teal-dark); border-color: #d8b4fe; }
     button.voice { background: #059669; color: #fff; border-color: #047857; }
     button.voice:hover { background: #047857; }
 
@@ -689,8 +761,8 @@ HTML_PAGE = """<!doctype html>
 
     /* Vitai Core Intelligence Card */
     .vitai-card {
-      background: linear-gradient(180deg, #f0f9fc 0%, #ffffff 100%);
-      border: 1.5px solid #99d0df; border-radius: 12px; padding: 18px 20px; margin-bottom: 22px;
+      background: linear-gradient(180deg, #faf5ff 0%, #ffffff 100%);
+      border: 1.5px solid #d8b4fe; border-radius: 12px; padding: 18px 20px; margin-bottom: 22px;
     }
     .vitai-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
     .vitai-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--teal-dark); color: #fff; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.3px; }
@@ -698,11 +770,11 @@ HTML_PAGE = """<!doctype html>
     .vitai-controls select { width: auto; padding: 6px 10px; font-size: 12px; }
     .vitai-controls button { padding: 6px 12px; font-size: 12px; }
     .vitai-headline { font-size: 15.5px; font-weight: 700; color: var(--teal-dark); margin: 0 0 6px 0; }
-    .vitai-summary { font-size: 13.5px; color: #243746; line-height: 1.5; margin: 0 0 10px 0; }
-    .vitai-recs { margin: 0; padding-left: 18px; font-size: 13px; color: #16222f; line-height: 1.5; }
+    .vitai-summary { font-size: 13.5px; color: #332b4d; line-height: 1.5; margin: 0 0 10px 0; }
+    .vitai-recs { margin: 0; padding-left: 18px; font-size: 13px; color: #160f30; line-height: 1.5; }
     .vitai-recs li { margin-bottom: 4px; }
     .voice-status { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
-    details.trace { margin-top: 12px; border-top: 1px solid #d9e3ec; padding-top: 10px; font-size: 12px; }
+    details.trace { margin-top: 12px; border-top: 1px solid #e5e2ee; padding-top: 10px; font-size: 12px; }
     details.trace summary { cursor: pointer; color: var(--teal-mid); font-weight: 600; }
     .trace-box { background: #14171a; color: #e2e8f0; border-radius: 8px; padding: 10px 12px; margin-top: 8px; max-height: 160px; overflow-y: auto; font-family: Consolas, monospace; font-size: 11.5px; }
     .trace-line { margin-bottom: 4px; }
@@ -738,12 +810,12 @@ HTML_PAGE = """<!doctype html>
     }
   
     .vitai-summary { font-size: 13.5px; line-height: 1.55; color: #1f2937; margin: 8px 0 12px; }
-    .vitai-summary h4 { font-size: 14.5px; font-weight: 700; color: #0f3d4c; margin: 12px 0 4px; }
+    .vitai-summary h4 { font-size: 14.5px; font-weight: 700; color: #5b21b6; margin: 12px 0 4px; }
     .vitai-summary h4:first-child { margin-top: 2px; }
     .vitai-summary p { margin: 4px 0 8px; }
     .vitai-summary ul { margin: 4px 0 10px 18px; padding: 0; }
     .vitai-summary li { margin: 3px 0; }
-    .vitai-summary hr { border: 0; border-top: 1px solid #d1e3e8; margin: 10px 0; }
+    .vitai-summary hr { border: 0; border-top: 1px solid #e5e2ee; margin: 10px 0; }
     .vitai-summary .safety-note { background: #fff7ed; border-left: 3px solid #ea580c; padding: 8px 10px; border-radius: 4px; font-size: 12.5px; color: #7c2d12; margin-top: 10px; }
   
 /* LIP_UNIFIED_DROPDOWN */
@@ -791,7 +863,11 @@ html.coga-contrast select {
       <h1>Dementia360-EA &amp; Vitai Core Intelligence</h1>
       <p>Longevity Intelligence Platform (LIP) &bull; University of Worcester 5-Setting Toolkit (319 Items)</p>
     </div>
-    <div class="header-badge" id="active-context-pill">Ready</div>
+    <div class="header-actions">
+      <span class="header-badge" id="active-context-pill">Ready</span>
+      <a class="nav-btn nav-btn-accent" href="/hub">&larr; LIP Hub</a>
+      <a class="nav-btn" href="/">Main LIP</a>
+    </div>
   </div>
 
   <div class="stepper">
