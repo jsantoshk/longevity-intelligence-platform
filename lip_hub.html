@@ -335,7 +335,8 @@ html.coga-contrast select {
       const b = list[0];
       const risk = (b.risk_level || "info").toLowerCase();
       const sources = (b.sources_used || []).map(s => `<span class="badge">${esc(s)}</span>`).join("");
-      sourcesEl.innerHTML = `<span class="badge ${risk}">Risk: ${esc(risk)}</span> ${sources} <span class="meta">${esc(fmtTime(b.created_at))}</span>`;
+      const eng = (b.brief_json && b.brief_json.synthesis_engine) ? `<span class="badge" style="background:var(--surface-soft);color:var(--ink-muted);border:1px solid var(--border);">${esc(b.brief_json.synthesis_engine)}</span>` : "";
+      sourcesEl.innerHTML = `<span class="badge ${risk}">Risk: ${esc(risk)}</span> ${sources} ${eng} <span class="meta">${esc(fmtTime(b.created_at))}</span>`;
 
       const bj = b.brief_json || {};
       const parts = [];

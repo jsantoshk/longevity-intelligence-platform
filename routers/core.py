@@ -212,6 +212,89 @@ def _ensure_briefs_table(cur):
     cur.execute("CREATE INDEX IF NOT EXISTS idx_lip_briefs_person ON lip_briefs(person_id, created_at DESC);")
 
 
+
+def _synthesize_brief_with_llm(person, risk_level, signals, patterns, open_tasks, fallback_narrative, fallback_actions):
+    """Call local Ollama OpenAI-compatible API to produce a detailed, grounded care brief."""
+    import os
+    import urllib.request
+
+    base_url = os.getenv("LLM_BASE_URL", "http://localhost:11434/v1").rstrip("/")
+    model = os.getenv("LLM_MODEL") or os.getenv("OLLAMA_MODEL") or "llama3.1:8b"
+
+    # Auto-detect installed model if default is not set explicitly
+    if not os.getenv("LLM_MODEL") and not os.getenv("OLLAMA_MODEL"):
+        try:
+            with urllib.request.urlopen("http://localhost:11434/api/tags", timeout=2) as r:
+                tags = json.loads(r.read().decode("utf-8")).get("models", [])
+                chat_models = [m["name"] for m in tags if "embed" not in m.get("name", "").lower()]
+                if chat_models:
+                    model = chat_models[0]
+        except Exception:
+            pass
+
+    context = {
+        "person": {
+            "name": person.get("preferred_name"),
+            "postcode": person.get("postcode"),
+            "setting": (person.get("metadata_json") or {}).get("active_setting"),
+            "district": (person.get("metadata_json") or {}).get("district"),
+        },
+        "overall_risk": risk_level,
+        "correlated_patterns": patterns,
+        "open_tasks": [
+            {"title": t["title"], "priority": t["priority"], "assigned_to": t["assigned_to"], "due_date": t["due_date"]}
+            for t in open_tasks[:6]
+        ],
+        "recent_signals": [
+            {"spoke": s["source_client"], "type": s["signal_type"], "severity": s["severity"], "summary": s["summary"]}
+            for s in signals[:12]
+        ],
+    }
+
+    system_prompt = (
+        "You are Vitai Core Intelligence (LIP), a non-diagnostic care-coordination assistant. "
+        "Synthesize the provided multi-spoke data (Dementia360-EA, Vesta360 sensors, Senior Hub tasks/notes, Solid Pod) "
+        "into a clear, detailed, practical brief for family carers and care coordinators. "
+        "NEVER invent facts not present in the context. NEVER make clinical diagnoses. "
+        "Return ONLY valid JSON with two keys: "
+        '"narrative_brief" (string: 2 concise, informative paragraphs explaining the current situation, why the risk level is what it is, and how signals across spokes connect) and '
+        '"recommended_actions" (array of 4-5 specific, actionable strings referencing actual rooms, hazards, tasks, and assignees).'
+    )
+
+    payload = {
+        "model": model,
+        "temperature": 0.2,
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": json.dumps(context, default=str)},
+        ],
+    }
+
+    try:
+        req = urllib.request.Request(
+            f"{base_url}/chat/completions",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        content = data["choices"][0]["message"]["content"].strip()
+        if "```" in content:
+            content = content.split("```")[1]
+            if content.lstrip().startswith("json"):
+                content = content.lstrip()[4:]
+        parsed = json.loads(content.strip())
+        nar = parsed.get("narrative_brief")
+        acts = parsed.get("recommended_actions")
+        if isinstance(nar, str) and len(nar) > 40 and isinstance(acts, list) and acts:
+            return nar.strip(), [str(a).strip() for a in acts[:6]], f"local/{model}"
+    except Exception as exc:
+        print(f"[LIP brief LLM fallback] {exc}")
+
+    return fallback_narrative, fallback_actions, "rule-based-fallback"
+
+
 @router.post("/persons/{person_id}/brief")
 def generate_person_brief(person_id: str, limit: int = 25):
     brief_id = f"brf_{uuid.uuid4().hex[:12]}"
@@ -329,10 +412,15 @@ def generate_person_brief(person_id: str, limit: int = 25):
                 + f"There are {len(open_tasks)} open care task(s)."
             )
 
+            narrative, actions, synthesis_engine = _synthesize_brief_with_llm(
+                person, risk_level, signals, patterns, open_tasks, narrative, actions
+            )
+
             brief_payload = {
                 "brief_id": brief_id,
                 "person": person,
                 "risk_level": risk_level,
+                "synthesis_engine": synthesis_engine,
                 "signal_count": len(signals),
                 "sources_used": sources_used,
                 "correlated_patterns": patterns,
