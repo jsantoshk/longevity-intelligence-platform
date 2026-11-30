@@ -2176,6 +2176,10 @@ from routers.senior_hub import router as senior_hub_router, init_senior_hub_tabl
 init_senior_hub_tables(DATABASE_URL)
 app.include_router(senior_hub_router)
 
+@app.get("/hub", response_class=HTMLResponse)
+def unified_lip_hub():
+    return HTMLResponse(Path("lip_hub.html").read_text(encoding="utf-8"))
+
 @app.get("/ea", response_class=HTMLResponse)
 def ea_ui_page():
     return HTMLResponse(_get_vitai_ea().HTML_PAGE)

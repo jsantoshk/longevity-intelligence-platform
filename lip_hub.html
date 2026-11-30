@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vitai Core Intelligence · Unified LIP Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f6f2;
+      --surface: #ffffff;
+      --surface-soft: #faf9fc;
+      --ink: #160f30;
+      --ink-muted: #58526e;
+      --border: #e5e2ee;
+      --accent: #7c3aed;
+      --accent-dark: #5b21b6;
+      --accent-soft: #f3e8ff;
+      --emerald: #059669;
+      --emerald-bg: #dcfce7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --rose: #be123c;
+      --rose-bg: #ffe4e6;
+      --radius: 14px;
+      --shadow: 0 8px 28px rgba(22, 15, 48, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    button, input, select, textarea { font-family: inherit; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #ffffff 0%, var(--bg) 65%);
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-wordmark { font-family: 'Work Sans', sans-serif; line-height: 1.08; }
+    .brand-wordmark-main {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+    }
+    .brand-wordmark-sub {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    select {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13.5px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-soft); border-color: #c9c2dc; }
+    .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .btn-primary {
+      background: linear-gradient(135deg, #6d28d9, #9333ea);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.25);
+    }
+    .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); background: linear-gradient(135deg, #6d28d9, #9333ea); }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; border-radius: 8px; }
+    button:disabled { opacity: 0.6; cursor: wait; transform: none; }
+
+    main { max-width: 1200px; margin: 26px auto; padding: 0 22px 56px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .card h2 {
+      font-family: 'Work Sans', sans-serif;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .grid .card { margin-bottom: 0; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+    .badge.high { background: var(--rose-bg); color: var(--rose); }
+    .badge.medium { background: var(--amber-bg); color: var(--amber); }
+    .badge.low, .badge.online, .badge.done { background: var(--emerald-bg); color: var(--emerald); }
+    .meta { color: var(--ink-muted); font-size: 13px; }
+    ul.clean { list-style: none; padding: 0; margin: 4px 0 0; }
+    ul.clean li {
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+    ul.clean li:first-child { border-top: none; padding-top: 0; }
+    .brief-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px 18px;
+      font-size: 14px;
+      white-space: pre-wrap;
+      color: var(--ink);
+    }
+    .sources { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 130px 90px 1fr 165px;
+      gap: 12px;
+      align-items: center;
+      padding: 11px 0;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+    .timeline-row:first-child { border-top: none; }
+    @media (max-width: 720px) {
+      .timeline-row { grid-template-columns: 1fr; gap: 4px; }
+    }
+  
+/* LIP_UNIFIED_DROPDOWN */
+select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  background-color: var(--surface, #ffffff) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2358526e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 12px center !important;
+  background-size: 15px 15px !important;
+  padding: 8px 36px 8px 13px !important;
+  line-height: 1.3 !important;
+  vertical-align: middle !important;
+  border: 1.5px solid var(--border, #e5e2ee) !important;
+  border-radius: 10px !important;
+  color: var(--ink, #160f30) !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
+}
+select:hover {
+  border-color: #c9c2dc !important;
+  background-color: var(--surface-soft, #faf9fc) !important;
+}
+select:focus {
+  outline: none !important;
+  border-color: var(--accent, #7c3aed) !important;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14) !important;
+}
+html.coga-contrast select {
+  background-color: #111111 !important;
+  color: #ffffff !important;
+  border-color: #facc15 !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23facc15' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+}
+
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-wordmark">
+        <div class="brand-wordmark-main">VITAI CORE</div>
+        <div class="brand-wordmark-sub">Unified LIP Hub</div>
+      </div>
+    </div>
+    <div class="controls">
+      <select id="personSelect" aria-label="Select person"></select>
+      <button id="refreshBtn" class="btn" onclick="loadAll()">Refresh</button>
+      <a class="btn" href="/">Main LIP</a>
+      <a class="btn" href="/ea">Dementia360-EA</a>
+      <a class="btn" href="/docs" target="_blank">API Docs</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 id="personTitle">Loading person...</h2>
+          <div id="personMeta" class="meta"></div>
+        </div>
+        <button id="genBriefBtn" class="btn btn-primary" onclick="generateBrief()">Generate Fresh Brief</button>
+      </div>
+      <div id="briefSources" class="sources"></div>
+      <div id="briefBody" class="brief-box">Loading Proactive Brief...</div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <div class="card-head">
+          <h2>Dementia360-EA</h2>
+          <a class="btn btn-sm" href="/ea">Open UI</a>
+        </div>
+        <div id="eaCard" class="meta">Loading...</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Vesta360 Sensors</h2>
+          <span id="vestaCount" class="badge">0 devices</span>
+        </div>
+        <div id="vestaCard" class="meta">Loading...</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Senior Hub Board</h2>
+          <span id="hubCount" class="badge">0 tasks</span>
+        </div>
+        <div id="hubCard" class="meta">Loading...</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Solid Pod</h2>
+          <a id="solidExportLink" class="btn btn-sm" href="#" target="_blank">JSON-LD</a>
+        </div>
+        <div id="solidCard" class="meta">Loading...</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Unified Multi-Spoke Timeline</h2>
+        <span id="signalCount" class="badge">0 signals</span>
+      </div>
+      <div id="timelineBody" class="meta">Loading timeline...</div>
+    </section>
+  </main>
+
+  <script>
+    let allPersons = [];
+    let allPods = [];
+
+    function fmtTime(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      return isNaN(d) ? iso : d.toLocaleString();
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    async function fetchJson(url, opts) {
+      const r = await fetch(url, opts);
+      if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
+      return r.json();
+    }
+
+    function renderBrief(briefsData) {
+      const sourcesEl = document.getElementById("briefSources");
+      const bodyEl = document.getElementById("briefBody");
+      const list = briefsData.briefs || [];
+      if (!list.length) {
+        sourcesEl.innerHTML = "";
+        bodyEl.textContent = "No cross-platform Proactive Brief stored yet. Click 'Generate Fresh Brief' to synthesise one.";
+        return;
+      }
+      const b = list[0];
+      const risk = (b.risk_level || "info").toLowerCase();
+      const sources = (b.sources_used || []).map(s => `<span class="badge">${esc(s)}</span>`).join("");
+      sourcesEl.innerHTML = `<span class="badge ${risk}">Risk: ${esc(risk)}</span> ${sources} <span class="meta">${esc(fmtTime(b.created_at))}</span>`;
+
+      const bj = b.brief_json || {};
+      const lines = [];
+      if (bj.headline || bj.title) lines.push(bj.headline || bj.title);
+      if (bj.summary || bj.narrative || bj.proactive_brief) {
+        lines.push("", bj.summary || bj.narrative || bj.proactive_brief);
+      }
+      const actions = bj.recommended_actions || bj.actions || bj.next_steps || [];
+      if (Array.isArray(actions) && actions.length) {
+        lines.push("", "Recommended Actions:");
+        actions.forEach((a, i) => {
+          const text = typeof a === "string" ? a : (a.action || a.title || a.recommendation || JSON.stringify(a));
+          lines.push(`${i + 1}. ${text}`);
+        });
+      }
+      if (bj.safety_note || bj.disclaimer) {
+        lines.push("", `Safety Note: ${bj.safety_note || bj.disclaimer}`);
+      }
+      bodyEl.textContent = lines.length ? lines.join("\n") : JSON.stringify(bj, null, 2);
+    }
+
+    async function loadAll() {
+      const personId = document.getElementById("personSelect").value;
+      if (!personId) return;
+
+      const person = allPersons.find(p => p.person_id === personId) || {};
+      const meta = person.metadata_json || {};
+      document.getElementById("personTitle").textContent = `${person.preferred_name || personId} — Cross-Platform Brief`;
+      document.getElementById("personMeta").textContent =
+        `ID: ${personId} · Postcode: ${person.postcode || "N/A"} · Setting: ${meta.active_setting || "N/A"}`;
+
+      document.getElementById("eaCard").innerHTML = `
+        <ul class="clean">
+          <li><strong>Setting:</strong> ${esc(meta.active_setting || "Not set")}</li>
+          <li><strong>District:</strong> ${esc(meta.district || "Not set")}</li>
+          <li><strong>Postcode:</strong> ${esc(person.postcode || "Not set")}</li>
+        </ul>`;
+
+      const pod = allPods.find(p => p.person_id === personId);
+      document.getElementById("solidExportLink").href = `/api/v1/solid/persons/${encodeURIComponent(personId)}/export`;
+      document.getElementById("solidCard").innerHTML = pod ? `
+        <ul class="clean">
+          <li><strong>WebID:</strong> <span style="word-break:break-all">${esc(pod.solid_webid)}</span></li>
+          <li><strong>Scopes:</strong> ${(pod.consent_scopes || []).map(s => `<span class="badge">${esc(s)}</span>`).join(" ")}</li>
+          <li><strong>Last Synced:</strong> ${esc(fmtTime(pod.last_synced_at))}</li>
+        </ul>` : "No Solid Pod linked for this person.";
+
+      const [timeline, briefs, vesta, hub] = await Promise.all([
+        fetchJson(`/api/v1/core/persons/${encodeURIComponent(personId)}/timeline`),
+        fetchJson(`/api/v1/core/persons/${encodeURIComponent(personId)}/briefs`),
+        fetchJson(`/api/v1/vesta/persons/${encodeURIComponent(personId)}/summary`).catch(() => ({ device_count: 0, devices: [], recent_events: [] })),
+        fetchJson(`/api/v1/senior-hub/persons/${encodeURIComponent(personId)}/board`).catch(() => ({ task_count: 0, tasks: [] }))
+      ]);
+
+      if (!briefs.briefs || !briefs.briefs.length) {
+        document.getElementById("briefSources").innerHTML = "";
+        document.getElementById("briefBody").textContent = "Generating initial Proactive Brief...";
+        try {
+          await fetchJson(`/api/v1/core/persons/${encodeURIComponent(personId)}/brief`, { method: "POST" });
+          const fresh = await fetchJson(`/api/v1/core/persons/${encodeURIComponent(personId)}/briefs`);
+          renderBrief(fresh);
+        } catch (err) {
+          document.getElementById("briefBody").textContent = "Could not auto-generate brief: " + err.message;
+        }
+      } else {
+        renderBrief(briefs);
+      }
+
+      document.getElementById("vestaCount").textContent = `${vesta.device_count || 0} device(s)`;
+      const vItems = [
+        ...(vesta.devices || []).map(d => `<li><span class="badge ${esc(d.status)}">${esc(d.status)}</span> <strong>${esc(d.room)}</strong> (${esc(d.sensor_type)})</li>`),
+        ...(vesta.recent_events || []).slice(0, 3).map(e => `<li><span class="badge ${esc(e.severity)}">${esc(e.severity)}</span> ${esc(e.summary)}</li>`)
+      ];
+      document.getElementById("vestaCard").innerHTML = vItems.length ? `<ul class="clean">${vItems.join("")}</ul>` : "No sensors or events.";
+
+      document.getElementById("hubCount").textContent = `${hub.task_count || 0} task(s)`;
+      const hItems = (hub.tasks || []).map(t =>
+        `<li><span class="badge ${esc(t.priority)}">${esc(t.priority)}</span> <strong>${esc(t.title)}</strong><div class="meta">${esc(t.assigned_to || "Unassigned")} · Due ${esc(t.due_date || "TBD")} · ${esc(t.status)}</div></li>`
+      );
+      document.getElementById("hubCard").innerHTML = hItems.length ? `<ul class="clean">${hItems.join("")}</ul>` : "No care tasks.";
+
+      document.getElementById("signalCount").textContent = `${timeline.signal_count || 0} signal(s)`;
+      const rows = (timeline.timeline || []).map(s => `
+        <div class="timeline-row">
+          <span class="badge">${esc(s.source_client)}</span>
+          <span class="badge ${esc(s.severity)}">${esc(s.severity || "info")}</span>
+          <div><strong>${esc(s.signal_type)}</strong> — ${esc(s.summary || "")}</div>
+          <div class="meta">${esc(fmtTime(s.created_at))}</div>
+        </div>`);
+      document.getElementById("timelineBody").innerHTML = rows.length ? rows.join("") : "No signals recorded yet.";
+    }
+
+    async function generateBrief() {
+      const personId = document.getElementById("personSelect").value;
+      const btn = document.getElementById("genBriefBtn");
+      btn.disabled = true;
+      btn.textContent = "Synthesising...";
+      try {
+        await fetchJson(`/api/v1/core/persons/${encodeURIComponent(personId)}/brief`, { method: "POST" });
+        await loadAll();
+      } catch (err) {
+        alert("Failed to generate brief: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate Fresh Brief";
+      }
+    }
+
+    async function init() {
+      const [pData, podData] = await Promise.all([
+        fetchJson("/api/v1/core/persons"),
+        fetchJson("/api/v1/solid/pods").catch(() => ({ pods: [] }))
+      ]);
+      allPersons = pData.persons || [];
+      allPods = podData.pods || [];
+      const sel = document.getElementById("personSelect");
+      sel.innerHTML = allPersons.map(p =>
+        `<option value="${esc(p.person_id)}">${esc(p.preferred_name)} (${esc(p.person_id)})</option>`
+      ).join("");
+      if (allPersons.some(p => p.person_id === "ea_dementia")) {
+        sel.value = "ea_dementia";
+      }
+      sel.addEventListener("change", loadAll);
+      await loadAll();
+    }
+
+    init();
+  </script>
+</body>
+</html>

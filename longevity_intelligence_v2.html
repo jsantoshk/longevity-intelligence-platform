@@ -451,7 +451,45 @@
     }
     .confirm-banner.ok { display: block; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
     .confirm-banner.err { display: block; background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
-  </style>
+  
+/* LIP_UNIFIED_DROPDOWN */
+select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  background-color: var(--surface, #ffffff) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2358526e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 12px center !important;
+  background-size: 15px 15px !important;
+  padding: 8px 36px 8px 13px !important;
+  line-height: 1.3 !important;
+  vertical-align: middle !important;
+  border: 1.5px solid var(--border, #e5e2ee) !important;
+  border-radius: 10px !important;
+  color: var(--ink, #160f30) !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
+}
+select:hover {
+  border-color: #c9c2dc !important;
+  background-color: var(--surface-soft, #faf9fc) !important;
+}
+select:focus {
+  outline: none !important;
+  border-color: var(--accent, #7c3aed) !important;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14) !important;
+}
+html.coga-contrast select {
+  background-color: #111111 !important;
+  color: #ffffff !important;
+  border-color: #facc15 !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23facc15' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+}
+
+</style>
 </head>
 <body>
 
