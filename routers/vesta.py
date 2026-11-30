@@ -27,6 +27,41 @@ def _get_conn():
     return psycopg2.connect(dsn, cursor_factory=psycopg2.extras.RealDictCursor)
 
 
+
+def require_solid_consent(cur, person_id: str, required_scope: str) -> None:
+    """Enforce Solid Pod consent scopes when a pod is linked for person_id.
+    Scopes follow '<action>:<resource>' (e.g., 'read:signals', 'write:signals', 'write:tasks', 'read:briefs').
+    A wildcard scope '*' or '<action>:*' also satisfies the check.
+    """
+    cur.execute("SELECT consent_scopes FROM lip_solid_pods WHERE person_id = %s", (person_id,))
+    row = cur.fetchone()
+    if not row:
+        return
+    raw_scopes = row.get("consent_scopes") if isinstance(row, dict) else row[0]
+    if isinstance(raw_scopes, str):
+        try:
+            scopes = json.loads(raw_scopes)
+        except Exception:
+            scopes = []
+    else:
+        scopes = list(raw_scopes or [])
+
+    if "*" in scopes or required_scope in scopes:
+        return
+    action = required_scope.split(":", 1)[0] if ":" in required_scope else required_scope
+    if f"{action}:*" in scopes:
+        return
+
+    raise HTTPException(
+        status_code=403,
+        detail={
+            "error": "solid_pod_consent_denied",
+            "person_id": person_id,
+            "required_scope": required_scope,
+            "granted_scopes": scopes,
+        },
+    )
+
 def init_vesta_tables(database_url: Optional[str] = None):
     global _DATABASE_URL
     if database_url:
@@ -87,6 +122,7 @@ def register_device(body: VestaDeviceIn):
             if not cur.fetchone():
                 raise HTTPException(status_code=404, detail=f"Unknown person_id: {body.person_id}")
 
+            require_solid_consent(cur, body.person_id, "write:signals")
             cur.execute(
                 """INSERT INTO lip_vesta_devices (device_id, person_id, room, sensor_type, last_seen_at)
                    VALUES (%s, %s, %s, %s, NOW())
@@ -140,6 +176,7 @@ def ingest_vesta_event(body: VestaEventIn):
                     (body.device_id, body.person_id),
                 )
 
+            require_solid_consent(cur, body.person_id, "write:signals")
             cur.execute(
                 """INSERT INTO lip_signals (signal_id, person_id, source_client, signal_type, severity, summary, payload_json)
                    VALUES (%s, %s, 'vesta360', %s, %s, %s, %s::jsonb)

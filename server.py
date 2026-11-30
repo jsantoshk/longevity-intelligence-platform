@@ -2850,22 +2850,73 @@ async def lip_demo_logout(request: _LipRequest):
     resp.delete_cookie("lip_session")
     return resp
 
+def _load_spoke_keys() -> dict[str, str]:
+    """Load optional per-spoke API keys from env or .env."""
+    env_map = {}
+    env_p = Path(".env")
+    if env_p.exists():
+        for line in env_p.read_text().splitlines():
+            if "=" in line and not line.strip().startswith("#"):
+                k, v = line.split("=", 1)
+                env_map[k.strip()] = v.strip()
+    spokes = {
+        "vesta360": _lip_os.environ.get("LIP_KEY_VESTA360") or env_map.get("LIP_KEY_VESTA360", ""),
+        "senior-hub": _lip_os.environ.get("LIP_KEY_SENIOR_HUB") or env_map.get("LIP_KEY_SENIOR_HUB", ""),
+        "solid-pod": _lip_os.environ.get("LIP_KEY_SOLID_POD") or env_map.get("LIP_KEY_SOLID_POD", ""),
+        "dementia360-ea": _lip_os.environ.get("LIP_KEY_DEMENTIA360") or env_map.get("LIP_KEY_DEMENTIA360", ""),
+    }
+    return {k: v for k, v in spokes.items() if v}
+
+_LIP_SPOKE_KEYS = _load_spoke_keys()
+_SPOKE_ALLOWED_PREFIXES = {
+    "vesta360": ("/api/v1/vesta/", "/api/v1/core/signals"),
+    "senior-hub": ("/api/v1/senior-hub/", "/api/v1/core/signals", "/api/v1/core/persons"),
+    "solid-pod": ("/api/v1/solid/", "/api/v1/core/persons"),
+    "dementia360-ea": ("/api/v1/core/", "/api/ea/"),
+}
+
 @app.middleware("http")
 async def lip_api_key_guard(request: _LipRequest, call_next):
     path = request.url.path
     if path.startswith("/api/") and path not in ("/api/health", "/api/auth/login", "/api/auth/logout"):
         if request.method == "OPTIONS":
             return await call_next(request)
-        req_key = request.headers.get("X-API-Key", "")
+
+        req_key = request.headers.get("X-API-Key", "").strip()
+        if not req_key:
+            auth_hdr = request.headers.get("Authorization", "")
+            if auth_hdr.lower().startswith("bearer "):
+                req_key = auth_hdr[7:].strip()
+
         sess = request.cookies.get("lip_session", "")
         key_ok = bool(_LIP_API_KEY and req_key and _lip_hmac.compare_digest(req_key, _LIP_API_KEY))
         sess_ok = bool(sess and sess in _LIP_SESSIONS)
-        is_local = (request.client and request.client.host in ("127.0.0.1", "::1", "localhost"))
-        if not (key_ok or sess_ok or is_local):
-            return _LipJSONResponse(
-                {"detail": "Unauthorized. Provide a valid X-API-Key header or sign in."},
-                status_code=401,
-            )
+
+        # Direct localhost only — never trust 127.0.0.1 if forwarded by ngrok or a reverse proxy
+        is_proxied = bool(request.headers.get("x-forwarded-for") or request.headers.get("x-forwarded-host"))
+        is_local = (not is_proxied) and bool(request.client and request.client.host in ("127.0.0.1", "::1", "localhost"))
+
+        if key_ok or sess_ok or is_local:
+            request.state.auth_actor = "admin" if (key_ok or sess_ok) else "local"
+            return await call_next(request)
+
+        # Check per-spoke API keys
+        if req_key:
+            for spoke_name, spoke_secret in _LIP_SPOKE_KEYS.items():
+                if _lip_hmac.compare_digest(req_key, spoke_secret):
+                    allowed = _SPOKE_ALLOWED_PREFIXES.get(spoke_name, ())
+                    if any(path.startswith(pref) for pref in allowed):
+                        request.state.auth_actor = spoke_name
+                        return await call_next(request)
+                    return _LipJSONResponse(
+                        {"detail": f"Forbidden: spoke '{spoke_name}' is not authorized for {path}"},
+                        status_code=403,
+                    )
+
+        return _LipJSONResponse(
+            {"detail": "Unauthorized. Provide a valid X-API-Key / Bearer token or sign in."},
+            status_code=401,
+        )
     return await call_next(request)
 
 class V2NlQaRequest(BaseModel):
