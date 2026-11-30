@@ -583,7 +583,7 @@ HTML_PAGE = """<!doctype html>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Dementia360-EA &amp; Vitai Core Intelligence | LIP</title>
+  <title>Dementia360-EA · VITAI — Elevating Life</title>
   <style>
     :root {
       --teal-dark: #5b21b6;
@@ -860,8 +860,8 @@ html.coga-contrast select {
 <body>
   <div class="header">
     <div class="header-title">
-      <h1>Dementia360-EA &amp; Vitai Core Intelligence</h1>
-      <p>Longevity Intelligence Platform (LIP) &bull; University of Worcester 5-Setting Toolkit (319 Items)</p>
+      <h1>VITAI &middot; Dementia360-EA</h1>
+      <p>Elevating Life &bull; Vitality, Independence, Thriving, &amp; Ageing Intelligence &bull; University of Worcester 5-Setting Toolkit (319 Items)</p>
     </div>
     <div class="header-actions">
       <span class="header-badge" id="active-context-pill">Ready</span>
