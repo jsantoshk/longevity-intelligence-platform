@@ -2581,6 +2581,102 @@ def ea_get_assessment(assessment_id: str):
         "trace": (plan_obj or {}).get("trace"),
     }
 
+
+from fastapi.responses import StreamingResponse as _LipStreamingResponse
+
+def _stream_local_llm(system_prompt: str, user_prompt: str):
+    """Stream tokens from local Ollama /api/chat as raw text chunks."""
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": user_prompt},
+    ]
+    ollama_host = LLM_BASE_URL.split("/v1")[0].rstrip("/")
+    with httpx.stream(
+        "POST",
+        f"{ollama_host}/api/chat",
+        json={
+            "model": LLM_MODEL,
+            "messages": messages,
+            "stream": True,
+            "think": False,
+            "keep_alive": "30m",
+            "options": {"temperature": 0.2, "num_predict": 700},
+        },
+        timeout=180,
+    ) as res:
+        res.raise_for_status()
+        for line in res.iter_lines():
+            if not line:
+                continue
+            chunk = json.loads(line)
+            tok = (chunk.get("message") or {}).get("content", "")
+            if tok:
+                yield tok
+            if chunk.get("done"):
+                break
+
+
+@app.post("/api/chat/stream")
+def chat_stream(body: ChatRequest):
+    message = body.message.strip()
+    if not message:
+        raise HTTPException(status_code=400, detail="Message is empty")
+
+    channel = (body.channel or "web").strip().lower()
+    if channel not in _CHANNEL_INSTRUCTIONS:
+        channel = "web"
+
+    active_guardrails = _get_active_guardrails()
+    guardrail_txt = ""
+    if active_guardrails:
+        rules = "\n".join(f"- [{g['rule_type'].upper()}] {g['name']}: {g['rule_text']}" for g in active_guardrails)
+        guardrail_txt = f"\n\nActive Guardrails (MUST FOLLOW):\n{rules}"
+
+    channel_txt = f"\n\n{_CHANNEL_INSTRUCTIONS[channel]}" if _CHANNEL_INSTRUCTIONS[channel] else ""
+    agent_ctx = _get_agent_persona(body.agent_id)
+    persona_txt = ""
+    if agent_ctx and agent_ctx.get("system_instructions"):
+        persona_txt = f"\n\nActive Agent Persona ({agent_ctx['persona_name']}| Tone: {agent_ctx['tone']}):\n{agent_ctx['system_instructions']}"
+
+    raw_hits = _semantic_search(message, limit=6)
+    hits = [h for h in raw_hits if float(h.get("score") or 0) >= 0.65]
+    passages = (
+        "\n\n".join(
+            f"[{h['document']} | chunk {h['chunk']} | match {h['score']}]\n{h['content']}"
+            for h in hits
+        )
+        if hits
+        else ""
+    )
+    system_prompt = (
+        "You are the Longevity Intelligence Platform (LIP) advisor—warm, clear, practical, and easy to talk to.\n\n"
+        "How to respond:\n"
+        "1. Everyday & general questions: If the user asks a casual, general-knowledge, or non-longevity question, "
+        "answer naturally and helpfully in plain English. Do NOT force longevity facts or document citations where they don't belong.\n"
+        "2. Longevity, ageing, policy, housing, care, or community questions: Synthesize the reference material below "
+        "into a comprehensive, usable solution—not just a list of citations. Give concrete steps, practical recommendations, "
+        "and clear ways to measure success in plain, human language (avoid internal jargon like 'graph nodes', 'extractions', or 'chunks').\n"
+        "3. Grounding & citations: When you draw on a specific benchmark, metric, or intervention from the reference material, "
+        "include the exact document name in brackets (e.g., [report.pdf]) naturally as supporting proof. "
+        "Never invent a document name or attribute a fact to the wrong file.\n\n"
+        + (f"Reference Material (use ONLY if directly relevant):\n{passages}" if passages else "No reference documents are relevant to this message—reply naturally and conversationally without citing any PDFs.") + f"{guardrail_txt}{channel_txt}{persona_txt}"
+    )
+
+    def event_gen():
+        try:
+            for tok in _stream_local_llm(system_prompt, message):
+                yield f"data: {json.dumps({'token': tok})}\n\n"
+            yield f"data: {json.dumps({'done': True, 'semantic_hits': len(hits), 'model': LLM_MODEL})}\n\n"
+        except Exception as exc:
+            yield f"data: {json.dumps({'error': str(exc)})}\n\n"
+
+    return _LipStreamingResponse(
+        event_gen(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
 @app.post("/api/chat")
 def chat(body: ChatRequest):
     message = body.message.strip()
@@ -2603,14 +2699,15 @@ def chat(body: ChatRequest):
     if agent_ctx and agent_ctx.get("system_instructions"):
         persona_txt = f"\n\nActive Agent Persona ({agent_ctx['persona_name']} | Tone: {agent_ctx['tone']}):\n{agent_ctx['system_instructions']}"
 
-    hits = _semantic_search(message, limit=6)
+    raw_hits = _semantic_search(message, limit=6)
+    hits = [h for h in raw_hits if float(h.get("score") or 0) >= 0.65]
     passages = (
         "\n\n".join(
             f"[{h['document']} | chunk {h['chunk']} | match {h['score']}]\n{h['content']}"
             for h in hits
         )
         if hits
-        else "No vector passages indexed yet."
+        else ""
     )
     system_prompt = (
         "You are the Longevity Intelligence Platform (LIP) advisor—warm, clear, practical, and easy to talk to.\n\n"

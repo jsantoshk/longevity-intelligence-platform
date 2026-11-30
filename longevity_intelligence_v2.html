@@ -1718,13 +1718,36 @@ html.coga-contrast select {
         : rawQ;
 
       try {
-        const res = await fetch("/api/chat", {
+        const res = await fetch("/api/chat/stream", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message: finalQ, question: finalQ })
         });
-        const data = await res.json();
-        pending.textContent = data.answer || data.response || data.reply || data.content || data.message || JSON.stringify(data);
+        if (!res.ok || !res.body) throw new Error("Stream unavailable (" + res.status + ")");
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buf = "";
+        pending.textContent = "";
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, { stream: true });
+          const lines = buf.split("\n");
+          buf = lines.pop();
+          for (const line of lines) {
+            if (!line.startsWith("data: ")) continue;
+            try {
+              const evt = JSON.parse(line.slice(6));
+              if (evt.token) {
+                pending.textContent += evt.token;
+                log.scrollTop = log.scrollHeight;
+              } else if (evt.error) {
+                pending.textContent += "\n[Error: " + evt.error + "]";
+              }
+            } catch (_) {}
+          }
+        }
+        if (!pending.textContent) pending.textContent = "No response received.";
       } catch (err) {
         pending.textContent = "Error reaching AI Assistant: " + err.message;
       }
