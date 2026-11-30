@@ -307,8 +307,13 @@ def extract_chunk(client: httpx.Client, chunk: str, index: int, total: int) -> E
     return result
 
 
+_PG_TABLES_READY = False
 def ensure_schema(conn: psycopg.Connection) -> None:
+    global _PG_TABLES_READY
+    if _PG_TABLES_READY:
+        return
     log(f"Ensuring PostgreSQL tables exist at {DATABASE_URL}")
+    _PG_TABLES_READY = True
     conn.execute(SCHEMA_SQL)
     conn.commit()
 

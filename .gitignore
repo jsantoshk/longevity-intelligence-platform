@@ -12,3 +12,6 @@ docs/*
 
 ngrok
 cloudflared
+
+# Local LoRA / MLX model weights
+adapters/

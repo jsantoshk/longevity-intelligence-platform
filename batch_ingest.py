@@ -1,6 +1,7 @@
 """Batch-ingest a folder of global Senior Living / 50-city PDFs into the running LIP server."""
 
 import argparse
+import os
 import sys
 import time
 from pathlib import Path
@@ -8,6 +9,17 @@ from pathlib import Path
 import httpx
 
 DEFAULT_API = "http://localhost:8000"
+
+def load_api_key() -> str:
+    k = os.environ.get("LIP_API_KEY", "").strip()
+    if k:
+        return k
+    env_p = Path(".env")
+    if env_p.exists():
+        for line in env_p.read_text().splitlines():
+            if line.startswith("LIP_API_KEY="):
+                return line.split("=", 1)[1].strip()
+    return ""
 
 
 def infer_city(pdf_path: Path, explicit_city: str) -> str:
@@ -65,6 +77,7 @@ def main() -> None:
     parser.add_argument("--city", default="", help="City tag (optional; inferred from filename if blank)")
     parser.add_argument("--country", default="", help="Country tag (e.g., UK, Japan, Singapore)")
     parser.add_argument("--sector", default="Senior Living", help="Sector tag (e.g., Senior Living, Smart City)")
+    parser.add_argument("--api-key", default="", help="LIP API key (defaults to LIP_API_KEY in .env)")
     args = parser.parse_args()
 
     folder = Path(args.dir).expanduser().resolve()
@@ -75,7 +88,9 @@ def main() -> None:
 
     print(f"Found {len(pdfs)} PDF(s) in {folder}. Starting unattended ingestion...")
     ok = failed = 0
-    with httpx.Client() as client:
+    api_key = args.api_key or load_api_key()
+    headers = {"X-API-Key": api_key} if api_key else {}
+    with httpx.Client(headers=headers) as client:
         for pdf in pdfs:
             city = infer_city(pdf, args.city)
             if ingest_file(client, args.api.rstrip("/"), pdf, city, args.country, args.sector):
