@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vesta360 (Demo) · Vitai Core Intelligence</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f6f2;
+      --surface: #ffffff;
+      --surface-soft: #faf9fc;
+      --ink: #160f30;
+      --ink-muted: #58526e;
+      --border: #e5e2ee;
+      --accent: #7c3aed;
+      --accent-dark: #5b21b6;
+      --accent-soft: #f3e8ff;
+      --emerald: #059669;
+      --emerald-bg: #dcfce7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --rose: #be123c;
+      --rose-bg: #ffe4e6;
+      --radius: 14px;
+      --shadow: 0 8px 28px rgba(22, 15, 48, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    button, input, select, textarea { font-family: inherit; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #ffffff 0%, var(--bg) 65%);
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand-wordmark { font-family: 'Work Sans', sans-serif; line-height: 1.08; }
+    .brand-wordmark-main { font-size: 19px; font-weight: 800; letter-spacing: 0.06em; color: var(--ink); }
+    .brand-wordmark-sub { font-size: 10px; font-weight: 700; letter-spacing: 0.24em; color: var(--accent); text-transform: uppercase; margin-top: 2px; }
+    .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    select {
+      appearance: none; -webkit-appearance: none; -moz-appearance: none;
+      background-color: var(--surface);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2358526e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 12px center; background-size: 15px 15px;
+      padding: 8px 36px 8px 13px; line-height: 1.3; vertical-align: middle;
+      border: 1.5px solid var(--border); border-radius: 10px; color: var(--ink);
+      font-size: 13.5px; font-weight: 500; cursor: pointer;
+    }
+    select:focus, input:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14); }
+    input, textarea {
+      width: 100%; padding: 9px 12px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: var(--surface); color: var(--ink); font-size: 13.5px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 10px; font-weight: 600; font-size: 13px;
+      border: 1.5px solid var(--border); background: var(--surface); color: var(--ink);
+      text-decoration: none; cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-soft); border-color: #c9c2dc; }
+    .btn-primary {
+      background: linear-gradient(135deg, #6d28d9, #9333ea); color: #fff; border-color: transparent;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.25);
+    }
+    .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); background: linear-gradient(135deg, #6d28d9, #9333ea); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    main { max-width: 1160px; margin: 24px auto; padding: 0 22px 56px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-bottom: 20px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px; margin-bottom: 20px; }
+    .grid-2 .card { margin-bottom: 0; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .card h2 { font-family: 'Work Sans', sans-serif; font-size: 16.5px; font-weight: 700; color: var(--ink); }
+    .badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-dark); }
+    .badge.high { background: var(--rose-bg); color: var(--rose); }
+    .badge.medium { background: var(--amber-bg); color: var(--amber); }
+    .badge.low, .badge.online, .badge.done { background: var(--emerald-bg); color: var(--emerald); }
+    .meta { color: var(--ink-muted); font-size: 13px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-muted); margin-bottom: 4px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    ul.clean { list-style: none; padding: 0; margin: 0; }
+    ul.clean li { padding: 12px 0; border-top: 1px solid var(--border); font-size: 13.5px; }
+    ul.clean li:first-child { border-top: none; padding-top: 0; }
+    .task-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  </style>
+
+</head>
+<body>
+  <header>
+    <div class="brand-wordmark">
+      <div class="brand-wordmark-main">VESTA360</div>
+      <div class="brand-wordmark-sub">Demo Spoke · Home Sensors</div>
+    </div>
+    <div class="controls">
+      <select id="personSelect" aria-label="Select person"></select>
+      <a class="btn" href="/">Main LIP</a>
+      <a class="btn" href="/hub">LIP Hub</a>
+      <a class="btn" href="/ea">Dementia360-EA</a>
+      <a class="btn" href="/senior-hub">Senior Hub</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head">
+          <h2>Registered Sensors</h2>
+          <span id="devCount" class="badge">0 devices</span>
+        </div>
+        <div id="devList" class="meta">Loading devices...</div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>Simulate Sensor Alert</h2></div>
+        <form id="eventForm">
+          <div class="row-2">
+            <div class="field"><label>Device</label><select id="eDevice" style="width:100%"></select></div>
+            <div class="field"><label>Event Type</label>
+              <select id="eType" style="width:100%">
+                <option value="door_open">door_open</option>
+                <option value="night_motion">night_motion</option>
+                <option value="bed_exit_no_return">bed_exit_no_return</option>
+                <option value="kettle_anomaly">kettle_anomaly</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label>Alert Summary</label><input id="eSummary" required placeholder="e.g., Front door opened at 02:45 AM" /></div>
+          <div class="row-2">
+            <div class="field"><label>Nighttime?</label>
+              <select id="eNight" style="width:100%"><option value="true">Yes (Night)</option><option value="false">No (Day)</option></select>
+            </div>
+            <div class="field"><label>Metric Value</label><input id="eMetric" type="number" value="1" /></div>
+          </div>
+          <button type="submit" class="btn btn-primary">Send Alert to LIP Core</button>
+        </form>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-head"><h2>Recent Sensor Events</h2></div>
+      <div id="eventsList" class="meta">Loading events...</div>
+    </section>
+  </main>
+
+  <script>
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+    let currentDevices = [];
+    async function api(url, opts) {
+      const r = await fetch(url, opts);
+      if (!r.ok) throw new Error(await r.text());
+      return r.json();
+    }
+
+    async function loadVesta() {
+      const pid = document.getElementById("personSelect").value;
+      if (!pid) return;
+      const data = await api(`/api/v1/vesta/persons/${encodeURIComponent(pid)}/summary`);
+      currentDevices = data.devices || [];
+      document.getElementById("devCount").textContent = `${data.device_count || 0} device(s)`;
+      document.getElementById("devList").innerHTML = currentDevices.length ? `<ul class="clean">${currentDevices.map(d => `
+        <li><span class="badge ${esc(d.status)}">${esc(d.status)}</span> <strong>${esc(d.room)}</strong> (${esc(d.sensor_type)}) <span class="meta">· ${esc(d.device_id)}</span></li>`).join("")}</ul>` : "No sensors registered.";
+
+      const devSel = document.getElementById("eDevice");
+      devSel.innerHTML = currentDevices.length
+        ? currentDevices.map(d => `<option value="${esc(d.device_id)}" data-room="${esc(d.room)}">${esc(d.room)} (${esc(d.device_id)})</option>`).join("")
+        : `<option value="vesta_demo_01" data-room="Hallway">Hallway (vesta_demo_01)</option>`;
+
+      const evs = data.recent_events || [];
+      document.getElementById("eventsList").innerHTML = evs.length ? `<ul class="clean">${evs.map(e => `
+        <li><span class="badge ${esc(e.severity)}">${esc(e.severity || "info")}</span> <strong>${esc(e.signal_type)}</strong> — ${esc(e.summary)}</li>`).join("")}</ul>` : "No sensor events yet.";
+    }
+
+    document.getElementById("eventForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const pid = document.getElementById("personSelect").value;
+      const devSel = document.getElementById("eDevice");
+      const room = devSel.options[devSel.selectedIndex]?.dataset?.room || "Hallway";
+      await api("/api/v1/vesta/events", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          person_id: pid,
+          device_id: devSel.value,
+          room,
+          event_type: document.getElementById("eType").value,
+          summary: document.getElementById("eSummary").value,
+          is_night: document.getElementById("eNight").value === "true",
+          metric_value: Number(document.getElementById("eMetric").value || 1),
+          payload: { simulated_from: "vesta360_demo_ui" }
+        })
+      });
+      document.getElementById("eSummary").value = "";
+      await loadVesta();
+    });
+
+    (async () => {
+      const pData = await api("/api/v1/core/persons");
+      const sel = document.getElementById("personSelect");
+      sel.innerHTML = (pData.persons || []).map(p => `<option value="${esc(p.person_id)}">${esc(p.preferred_name)} (${esc(p.person_id)})</option>`).join("");
+      if ((pData.persons || []).some(p => p.person_id === "ea_dementia")) sel.value = "ea_dementia";
+      sel.addEventListener("change", loadVesta);
+      await loadVesta();
+    })();
+  </script>
+</body>
+</html>

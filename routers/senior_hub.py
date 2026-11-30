@@ -120,7 +120,7 @@ def create_care_task(body: CareTaskIn):
                 (
                     sid,
                     body.person_id,
-                    "medium" if body.priority == "high" else "info",
+                    (body.priority or "medium").lower(),
                     f"Care task created: {body.title} (assigned to {body.assigned_to or 'unassigned'})",
                     json.dumps({"task_id": tid, "assigned_to": body.assigned_to, "priority": body.priority, "due_date": body.due_date}),
                 ),

@@ -2176,6 +2176,14 @@ from routers.senior_hub import router as senior_hub_router, init_senior_hub_tabl
 init_senior_hub_tables(DATABASE_URL)
 app.include_router(senior_hub_router)
 
+@app.get("/senior-hub", response_class=HTMLResponse)
+def senior_hub_demo():
+    return HTMLResponse(Path("senior_hub.html").read_text(encoding="utf-8"))
+
+@app.get("/vesta", response_class=HTMLResponse)
+def vesta360_demo():
+    return HTMLResponse(Path("vesta360.html").read_text(encoding="utf-8"))
+
 @app.get("/hub", response_class=HTMLResponse)
 def unified_lip_hub():
     return HTMLResponse(Path("lip_hub.html").read_text(encoding="utf-8"))
