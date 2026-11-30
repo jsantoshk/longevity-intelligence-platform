@@ -214,17 +214,16 @@ def _ensure_briefs_table(cur):
 
 
 def _synthesize_brief_with_llm(person, risk_level, signals, patterns, open_tasks, fallback_narrative, fallback_actions):
-    """Call local Ollama OpenAI-compatible API to produce a detailed, grounded care brief."""
+    """Call local Ollama /api/chat with keep_alive, JSON mode, and token cap for fast grounded briefs."""
     import os
     import urllib.request
 
-    base_url = os.getenv("LLM_BASE_URL", "http://localhost:11434/v1").rstrip("/")
-    model = os.getenv("LLM_MODEL") or os.getenv("OLLAMA_MODEL") or "llama3.1:8b"
+    ollama_host = os.getenv("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
+    model = os.getenv("LLM_MODEL") or os.getenv("OLLAMA_MODEL") or "gemma4:26b"
 
-    # Auto-detect installed model if default is not set explicitly
     if not os.getenv("LLM_MODEL") and not os.getenv("OLLAMA_MODEL"):
         try:
-            with urllib.request.urlopen("http://localhost:11434/api/tags", timeout=2) as r:
+            with urllib.request.urlopen(f"{ollama_host}/api/tags", timeout=2) as r:
                 tags = json.loads(r.read().decode("utf-8")).get("models", [])
                 chat_models = [m["name"] for m in tags if "embed" not in m.get("name", "").lower()]
                 if chat_models:
@@ -263,7 +262,11 @@ def _synthesize_brief_with_llm(person, risk_level, signals, patterns, open_tasks
 
     payload = {
         "model": model,
-        "temperature": 0.2,
+        "stream": False,
+        "format": "json",
+        "think": False,
+        "keep_alive": "30m",
+        "options": {"temperature": 0.2, "num_predict": 450},
         "messages": [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": json.dumps(context, default=str)},
@@ -272,14 +275,14 @@ def _synthesize_brief_with_llm(person, risk_level, signals, patterns, open_tasks
 
     try:
         req = urllib.request.Request(
-            f"{base_url}/chat/completions",
+            f"{ollama_host}/api/chat",
             data=json.dumps(payload).encode("utf-8"),
             headers={"Content-Type": "application/json"},
             method="POST",
         )
         with urllib.request.urlopen(req, timeout=45) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-        content = data["choices"][0]["message"]["content"].strip()
+        content = data["message"]["content"].strip()
         if "```" in content:
             content = content.split("```")[1]
             if content.lstrip().startswith("json"):
@@ -296,7 +299,7 @@ def _synthesize_brief_with_llm(person, risk_level, signals, patterns, open_tasks
 
 
 @router.post("/persons/{person_id}/brief")
-def generate_person_brief(person_id: str, limit: int = 25):
+def generate_person_brief(person_id: str, limit: int = 25, force: bool = False):
     brief_id = f"brf_{uuid.uuid4().hex[:12]}"
     with _get_conn() as conn:
         with conn.cursor() as cur:
@@ -412,12 +415,40 @@ def generate_person_brief(person_id: str, limit: int = 25):
                 + f"There are {len(open_tasks)} open care task(s)."
             )
 
+            import hashlib
+            ctx_fingerprint = json.dumps({
+                "signals": [(s.get("signal_id"), s.get("severity")) for s in signals],
+                "tasks": [(t.get("task_id"), t.get("status"), t.get("priority")) for t in open_tasks],
+                "risk": risk_level,
+            }, sort_keys=True, default=str)
+            context_hash = hashlib.sha256(ctx_fingerprint.encode("utf-8")).hexdigest()[:16]
+
+            if not force:
+                cur.execute(
+                    """SELECT brief_json, created_at FROM lip_briefs
+                       WHERE person_id = %s
+                       ORDER BY created_at DESC LIMIT 1""",
+                    (person_id,),
+                )
+                latest = cur.fetchone()
+                if latest and (latest.get("brief_json") or {}).get("context_hash") == context_hash:
+                    cached = dict(latest["brief_json"])
+                    cached["cache_hit"] = True
+                    cached["created_at"] = (
+                        latest["created_at"].isoformat()
+                        if hasattr(latest["created_at"], "isoformat")
+                        else str(latest["created_at"])
+                    )
+                    return cached
+
             narrative, actions, synthesis_engine = _synthesize_brief_with_llm(
                 person, risk_level, signals, patterns, open_tasks, narrative, actions
             )
 
             brief_payload = {
                 "brief_id": brief_id,
+                "context_hash": context_hash,
+                "cache_hit": False,
                 "person": person,
                 "risk_level": risk_level,
                 "synthesis_engine": synthesis_engine,
