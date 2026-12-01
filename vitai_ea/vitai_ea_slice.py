@@ -1041,6 +1041,19 @@ html:not(.coga-contrast) .vitai-ai-btn:active {
   box-shadow: 0 1px 0 #002d18 !important;
 }
 /* VITAI_SHARP_BUTTONS_END */
+
+/* VITAI_SHARP_ALL_START */
+:root {
+  --radius: 0px !important;
+}
+*:not(.health-dot):not(.status-dot):not(.pulse-dot):not([class*="dot"]) {
+  border-radius: 0 !important;
+}
+.health-dot,
+.status-dot {
+  border-radius: 50% !important;
+}
+/* VITAI_SHARP_ALL_END */
 </style>
 </head>
 <body>

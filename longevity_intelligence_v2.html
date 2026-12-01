@@ -24,7 +24,7 @@
       --amber-bg: #fef3c7;
       --rose: #be123c;
       --rose-bg: #ffe4e6;
-      --radius: 14px;
+      --radius: 0px;
       --shadow: 0 8px 28px rgba(11, 12, 12, 0.06);
     }
 
@@ -681,6 +681,139 @@ html:not(.coga-contrast) .vitai-ai-btn:active {
   box-shadow: 0 1px 0 #002d18 !important;
 }
 /* VITAI_SHARP_BUTTONS_END */
+
+/* VITAI_OVERVIEW_LAYOUT_START */
+.overview-sketch-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 1080px) {
+  .overview-sketch-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.overview-left-col,
+.overview-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.overview-card {
+  margin-bottom: 0 !important;
+  padding: 18px !important;
+}
+.overview-table-card {
+  padding: 0 !important;
+}
+.overview-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.overview-card-head h2 {
+  font-size: 15px;
+  font-weight: 800;
+  margin: 0;
+  color: var(--ink);
+}
+.overview-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 540px) {
+  .overview-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.overview-kpi-card {
+  margin-bottom: 0 !important;
+  padding: 14px 16px !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.overview-metric-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.overview-kpi-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+.overview-pct {
+  font-size: 18px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.overview-kpi-val {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 6px 0 2px;
+  line-height: 1.15;
+}
+.overview-kpi-sub {
+  font-size: 12px;
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+.overview-recent-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.overview-recent-table th,
+.overview-recent-table td {
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.overview-recent-table th {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  background: var(--surface-soft);
+}
+.powered-by-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.powered-by-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+/* VITAI_OVERVIEW_LAYOUT_END */
+
+/* VITAI_SHARP_ALL_START */
+:root {
+  --radius: 0px !important;
+}
+*:not(.health-dot):not(.status-dot):not(.pulse-dot):not([class*="dot"]) {
+  border-radius: 0 !important;
+}
+.health-dot,
+.status-dot {
+  border-radius: 50% !important;
+}
+/* VITAI_SHARP_ALL_END */
 </style>
 </head>
 <body>
@@ -859,65 +992,142 @@ html:not(.coga-contrast) .vitai-ai-btn:active {
             <button class="btn btn-secondary btn-sm" onclick="loadOverview()">Refresh</button>
           </div>
 
-          <div id="health-strip" class="health-strip">
-            <span class="health-pill"><span class="health-dot" id="dot-falkor"></span>FalkorDB</span>
-            <span class="health-pill"><span class="health-dot" id="dot-pg"></span>PostgreSQL / pgvector</span>
-            <span class="health-pill"><span class="health-dot" id="dot-ollama"></span>Ollama (Gemma 4)</span>
-          </div>
-
-          <div class="stat-grid">
-            <div class="stat-card"><div class="stat-label">Documents</div><div class="stat-val" id="stat-docs">—</div></div>
-            <div class="stat-card"><div class="stat-label">Dimensions</div><div class="stat-val" id="stat-dims">—</div></div>
-            <div class="stat-card"><div class="stat-label">KPIs / Metrics</div><div class="stat-val" id="stat-kpis">—</div></div>
-            <div class="stat-card"><div class="stat-label">Interventions</div><div class="stat-val" id="stat-ints">—</div></div>
-          </div>
-
-          <div class="two-col">
-            <div class="card" style="margin-bottom:0;">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                <span style="font-size:14px;font-weight:800;">Causal Chain Coverage</span>
-                <span id="pct-chains" style="font-size:20px;font-weight:800;color:var(--accent-dark);">—%</span>
+          <div class="overview-sketch-grid">
+            <!-- LEFT COLUMN -->
+            <div class="overview-left-col">
+              <div class="card overview-card">
+                <div class="overview-card-head">
+                  <h2>Top Dimensions Breakdown</h2>
+                  <button class="btn btn-ghost btn-sm" onclick="switchView('graph')">Explore All &rarr;</button>
+                </div>
+                <div id="top-dims-list" style="color:var(--ink-muted);font-size:13px;">Loading dimensions...</div>
               </div>
-              <div class="progress-track" style="margin-bottom:10px;">
-                <div id="bar-chains" class="progress-fill" style="width:0%;"></div>
+
+              <div class="card overview-card">
+                <div class="overview-card-head">
+                  <h2>Knowledge Base Folders</h2>
+                </div>
+                <div id="lip-dash-folders" style="color:var(--ink-muted);font-size:13px;">Loading folders...</div>
+                <div class="lip-dash-actions">
+                  <button type="button" class="btn btn-primary btn-sm" data-jump="omnichannel">Open Omnichannel Test</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-jump="kb">Manage Folders</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-jump="guardrails">Guardrails</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-jump="rbac">Roles &amp; Agents</button>
+                </div>
               </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                <span id="meta-chains" style="font-size:12.5px;color:var(--ink-muted);">Calculating linked KPIs...</span>
-                <button class="btn btn-secondary btn-sm" onclick="jumpToGaps()">Inspect Gaps</button>
+
+              <div class="card overview-card overview-table-card">
+                <div class="overview-card-head" style="padding:16px 18px;margin-bottom:0;border-bottom:1px solid var(--border);">
+                  <h2>Recent Ingested Docs</h2>
+                </div>
+                <div style="overflow-x:auto;">
+                  <table class="lip-ao-table overview-recent-table">
+                    <thead>
+                      <tr>
+                        <th>Document</th>
+                        <th style="width:72px;">Pages</th>
+                        <th style="width:140px;">Folder</th>
+                      </tr>
+                    </thead>
+                    <tbody id="lip-dash-recent">
+                      <tr><td colspan="3" style="padding:16px;color:var(--ink-muted);">Loading recent documents...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
 
-            <div class="card" style="margin-bottom:0;">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                <span style="font-size:14px;font-weight:800;">Ontology Approval Rate</span>
-                <span id="pct-approved" style="font-size:20px;font-weight:800;color:var(--emerald);">—%</span>
-              </div>
-              <div class="progress-track" style="margin-bottom:10px;">
-                <div id="bar-approved" class="progress-fill emerald" style="width:0%;"></div>
-              </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                <span id="meta-approved" style="font-size:12.5px;color:var(--ink-muted);">Checking extracted items...</span>
-                <button class="btn btn-secondary btn-sm" onclick="switchView('ontology')">Review Pending</button>
-              </div>
-            </div>
-          </div>
+            <!-- RIGHT COLUMN -->
+            <div class="overview-right-col">
+              <div class="overview-kpi-grid">
+                <div class="card overview-kpi-card">
+                  <div class="overview-metric-head">
+                    <span class="overview-kpi-label">Causal Chain Coverage</span>
+                    <span id="pct-chains" class="overview-pct" style="color:var(--accent-dark);">—%</span>
+                  </div>
+                  <div class="progress-track" style="margin:8px 0;">
+                    <div id="bar-chains" class="progress-fill" style="width:0%;"></div>
+                  </div>
+                  <div id="meta-chains" class="overview-kpi-sub">Calculating linked KPIs...</div>
+                  <div style="margin-top:8px;">
+                    <button class="btn btn-secondary btn-sm" onclick="jumpToGaps()">Inspect Gaps</button>
+                  </div>
+                </div>
 
-          <div class="two-col">
-            <div class="card" style="margin-bottom:0;">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-                <h2 style="font-size:15.5px;font-weight:800;">Top Dimensions Breakdown</h2>
-                <button class="btn btn-ghost btn-sm" onclick="switchView('graph')">Explore All &rarr;</button>
-              </div>
-              <div id="top-dims-list" style="color:var(--ink-muted);font-size:13px;">Loading dimensions...</div>
-            </div>
+                <div class="card overview-kpi-card">
+                  <div class="overview-metric-head">
+                    <span class="overview-kpi-label">Ontology Approval Rate</span>
+                    <span id="pct-approved" class="overview-pct" style="color:var(--emerald);">—%</span>
+                  </div>
+                  <div class="progress-track" style="margin:8px 0;">
+                    <div id="bar-approved" class="progress-fill emerald" style="width:0%;"></div>
+                  </div>
+                  <div id="meta-approved" class="overview-kpi-sub">Checking extracted items...</div>
+                  <div style="margin-top:8px;">
+                    <button class="btn btn-secondary btn-sm" onclick="switchView('ontology')">Review Pending</button>
+                  </div>
+                </div>
 
-            <div class="card" style="margin-bottom:0;">
-              <h2 style="font-size:15.5px;font-weight:800;">One-Click AI Insights</h2>
-              <p style="font-size:13px;color:var(--ink-muted);margin-top:4px;">Launch a grounded Gemma 4 analysis directly from your knowledge base.</p>
-              <div class="insight-chips">
-                <button class="insight-chip" onclick="runQuickInsight('Summarize our biggest AFI gaps and which dimensions need interventions most.')">Summarize biggest AFI gaps</button>
-                <button class="insight-chip" onclick="runQuickInsight('Which dimensions have the most KPIs linked to interventions?')">Strongest evidence dimensions</button>
-                <button class="insight-chip" onclick="runQuickInsight('Explain the difference between Lite and Pro AFI metrics in plain language.')">Explain Lite vs. Pro metrics</button>
+                <div class="card overview-kpi-card">
+                  <div class="overview-kpi-label">Documents</div>
+                  <div class="overview-kpi-val" id="stat-docs">—</div>
+                </div>
+
+                <div class="card overview-kpi-card">
+                  <div class="overview-kpi-label">Dimensions</div>
+                  <div class="overview-kpi-val" id="stat-dims">—</div>
+                </div>
+
+                <div class="card overview-kpi-card">
+                  <div class="overview-kpi-label">KPI / Metrics</div>
+                  <div class="overview-kpi-val" id="stat-kpis">—</div>
+                </div>
+
+                <div class="card overview-kpi-card">
+                  <div class="overview-kpi-label">Interventions</div>
+                  <div class="overview-kpi-val" id="stat-ints">—</div>
+                </div>
+
+                <div class="card overview-kpi-card" id="lip-kpi-guardrails">
+                  <div class="overview-kpi-label">Active Guardrails</div>
+                  <div class="overview-kpi-val">—</div>
+                  <div class="overview-kpi-sub">Enforced live on /api/chat</div>
+                </div>
+
+                <div class="card overview-kpi-card" id="lip-kpi-agents">
+                  <div class="overview-kpi-label">Agents &amp; Personas</div>
+                  <div class="overview-kpi-val">—</div>
+                  <div class="overview-kpi-sub">Loading active agents...</div>
+                </div>
+              </div>
+
+              <div class="card overview-card" id="lip-kpi-kb">
+                <div class="overview-kpi-label">KB Organization</div>
+                <div class="overview-kpi-val">—</div>
+                <div class="overview-kpi-sub">Loading folder organization...</div>
+              </div>
+
+              <div class="card overview-card">
+                <div class="overview-card-head" style="margin-bottom:6px;">
+                  <h2>One-Click AI Insights</h2>
+                </div>
+                <p style="font-size:13px;color:var(--ink-muted);margin:0 0 12px 0;">Launch a grounded Gemma 4 analysis directly from your knowledge base.</p>
+                <div class="insight-chips">
+                  <button class="insight-chip" onclick="runQuickInsight('Summarize our biggest AFI gaps and which dimensions need interventions most.')">Summarize biggest AFI gaps</button>
+                  <button class="insight-chip" onclick="runQuickInsight('Which dimensions have the most KPIs linked to interventions?')">Strongest evidence dimensions</button>
+                  <button class="insight-chip" onclick="runQuickInsight('Explain the difference between Lite and Pro AFI metrics in plain language.')">Explain Lite vs. Pro metrics</button>
+                </div>
+              </div>
+
+              <div class="card overview-card">
+                <div class="overview-card-head" style="margin-bottom:10px;">
+                  <h2>Powered By</h2>
+                </div>
+                <div id="health-strip" class="powered-by-list">
+                  <div class="powered-by-item"><span class="health-dot" id="dot-falkor"></span><span>FalkorDB</span></div>
+                  <div class="powered-by-item"><span class="health-dot" id="dot-pg"></span><span>PostgreSQL / pgvector</span></div>
+                  <div class="powered-by-item"><span class="health-dot" id="dot-ollama"></span><span>Ollama (Gemma 4)</span></div>
+                </div>
               </div>
             </div>
           </div>

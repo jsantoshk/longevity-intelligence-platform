@@ -8,74 +8,22 @@
     const style = document.createElement("style");
     style.id = "lip-dash-styles";
     style.textContent = `
-      .lip-dash-section { margin-top:20px; }
-      .lip-dash-kpis { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin-bottom:16px; }
-      @media (max-width: 900px) { .lip-dash-kpis { grid-template-columns:1fr; } }
-      .lip-dash-kpi { background:#fff; border:1px solid #d2e2f1; border-radius:14px; padding:16px 18px; }
-      .lip-dash-kpi-label { font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#1d70b8; }
-      .lip-dash-kpi-val { font-size:26px; font-weight:700; color:#0b0c0c; margin:6px 0 4px; line-height:1.1; }
-      .lip-dash-kpi-sub { font-size:12.5px; color:#1d70b8; }
-      .lip-dash-grid { display:grid; grid-template-columns:1fr 1.35fr; gap:16px; align-items:start; }
-      @media (max-width: 960px) { .lip-dash-grid { grid-template-columns:1fr; } }
       .lip-dash-bar-row { margin-bottom:12px; }
       .lip-dash-bar-head { display:flex; justify-content:space-between; font-size:13px; color:#0b0c0c; margin-bottom:5px; }
-      .lip-dash-bar-track { height:8px; background:#f4f8fb; border-radius:999px; overflow:hidden; }
-      .lip-dash-bar-fill { height:100%; background:#1d70b8; border-radius:999px; transition:width .25s ease; }
-      .lip-dash-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; padding-top:14px; border-top:1px solid #d2e2f1; }
-      .lip-dash-pill { display:inline-block; padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:600; background:#f4f8fb; color:#0f385c; }
-      .lip-dash-pill.unfiled { background:#f1f5f9; color:#64748b; }
+      .lip-dash-bar-track { height:8px; background:#f4f8fb; border-radius:0; overflow:hidden; border:1px solid #d2d6da; }
+      .lip-dash-bar-fill { height:100%; background:#1d70b8; border-radius:0; transition:width .25s ease; }
+      .lip-dash-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; padding-top:14px; border-top:1px solid #d2d6da; }
+      .lip-dash-pill { display:inline-block; padding:3px 9px; border-radius:0; font-size:11.5px; font-weight:600; background:#e8f1f8; color:#0f385c; border:1px solid #b5d2eb; }
+      .lip-dash-pill.unfiled { background:#f3f2f1; color:#505a5f; border-color:#d2d6da; }
     `;
     document.head.appendChild(style);
   }
 
-  function mountIntoOverview() {
+  function bindOverviewActions() {
     const overview = document.getElementById("view-overview");
-    if (!overview || document.getElementById("lip-dash-section")) return;
-
+    if (!overview) return;
     injectStyles();
-
-    const sec = document.createElement("div");
-    sec.id = "lip-dash-section";
-    sec.className = "lip-dash-section";
-    sec.innerHTML = `
-      <div id="lip-dash-kpis" class="lip-dash-kpis">
-        <div class="lip-dash-kpi"><div class="lip-dash-kpi-label">Loading governance metrics...</div></div>
-      </div>
-
-      <div class="lip-dash-grid">
-        <div class="lip-ao-card" style="padding:18px;">
-          <div style="font-size:14.5px;font-weight:700;color:#0b0c0c;margin-bottom:14px;">Knowledge Base Folders</div>
-          <div id="lip-dash-folders">Loading...</div>
-          <div class="lip-dash-actions">
-            <button type="button" class="lip-ao-btn" data-jump="omnichannel">Open Omnichannel Test</button>
-            <button type="button" class="lip-ao-btn-ghost" data-jump="kb">Manage Folders</button>
-            <button type="button" class="lip-ao-btn-ghost" data-jump="guardrails">Guardrails</button>
-            <button type="button" class="lip-ao-btn-ghost" data-jump="rbac">Roles &amp; Agents</button>
-          </div>
-        </div>
-
-        <div class="lip-ao-card">
-          <div style="padding:14px 16px;border-bottom:1px solid #d2e2f1;font-size:14.5px;font-weight:700;color:#0b0c0c;">
-            Recently Ingested Documents
-          </div>
-          <table class="lip-ao-table">
-            <thead>
-              <tr>
-                <th>Document</th>
-                <th style="width:75px;">Pages</th>
-                <th style="width:150px;">Folder</th>
-              </tr>
-            </thead>
-            <tbody id="lip-dash-recent">
-              <tr><td colspan="3">Loading...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    `;
-    overview.appendChild(sec);
-
-    sec.querySelectorAll("[data-jump]").forEach((b) => {
+    overview.querySelectorAll("[data-jump]").forEach((b) => {
       b.onclick = () => window.switchView(b.dataset.jump);
     });
   }
@@ -87,73 +35,99 @@
       const k = d.knowledge || {};
       const gov = d.governance || {};
 
-      document.getElementById("lip-dash-kpis").innerHTML = `
-        <div class="lip-dash-kpi">
-          <div class="lip-dash-kpi-label">Active Guardrails</div>
-          <div class="lip-dash-kpi-val">${gov.guardrails_active ?? 0} <span style="font-size:14px;font-weight:600;color:#1d70b8;">/ ${gov.guardrails_total ?? 0}</span></div>
-          <div class="lip-dash-kpi-sub">Enforced live on /api/chat</div>
-        </div>
-        <div class="lip-dash-kpi">
-          <div class="lip-dash-kpi-label">Agents &amp; Personas</div>
-          <div class="lip-dash-kpi-val">${gov.agents_active ?? 0} <span style="font-size:14px;font-weight:600;color:#1d70b8;">Active</span></div>
-          <div class="lip-dash-kpi-sub">${gov.personas ?? 0} personas · ${gov.users ?? 0} users</div>
-        </div>
-        <div class="lip-dash-kpi">
-          <div class="lip-dash-kpi-label">KB Organization</div>
-          <div class="lip-dash-kpi-val">${k.filed_documents ?? 0} <span style="font-size:14px;font-weight:600;color:#1d70b8;">/ ${k.documents ?? 0} filed</span></div>
-          <div class="lip-dash-kpi-sub">${(k.total_pages ?? 0).toLocaleString()} pages across ${k.folders ?? 0} folders</div>
-        </div>
-      `;
+      const elGuardrails = document.getElementById("lip-kpi-guardrails");
+      if (elGuardrails) {
+        elGuardrails.innerHTML = `
+          <div class="overview-kpi-label">Active Guardrails</div>
+          <div class="overview-kpi-val">${gov.guardrails_active ?? 0} <span style="font-size:14px;font-weight:600;color:#1d70b8;">/ ${gov.guardrails_total ?? 0}</span></div>
+          <div class="overview-kpi-sub">Enforced live on /api/chat</div>
+        `;
+      }
 
-      const totalDocs = Math.max(1, k.documents || 0);
-      const bars = [
-        ...(d.folder_breakdown || []).map((f) => ({ name: f.name, count: f.count, muted: false })),
-        { name: "Unfiled", count: k.unfiled_documents ?? 0, muted: true },
-      ];
-      document.getElementById("lip-dash-folders").innerHTML = bars
-        .map((b) => {
-          const pct = Math.round((b.count / totalDocs) * 100);
-          return `
-            <div class="lip-dash-bar-row">
-              <div class="lip-dash-bar-head">
-                <span style="font-weight:${b.muted ? 500 : 600};color:${b.muted ? "#1d70b8" : "#0b0c0c"};">${esc(b.name)}</span>
-                <span style="color:#1d70b8;">${b.count} (${pct}%)</span>
-              </div>
-              <div class="lip-dash-bar-track">
-                <div class="lip-dash-bar-fill" style="width:${pct}%;${b.muted ? "background:#cbd5e1;" : ""}"></div>
-              </div>
-            </div>`;
-        })
-        .join("");
+      const elAgents = document.getElementById("lip-kpi-agents");
+      if (elAgents) {
+        elAgents.innerHTML = `
+          <div class="overview-kpi-label">Agents &amp; Personas</div>
+          <div class="overview-kpi-val">${gov.agents_active ?? 0} <span style="font-size:14px;font-weight:600;color:#1d70b8;">Active</span></div>
+          <div class="overview-kpi-sub">${gov.personas ?? 0} personas &middot; ${gov.users ?? 0} users</div>
+        `;
+      }
 
-      const recent = d.recent_documents || [];
-      document.getElementById("lip-dash-recent").innerHTML = recent.length
-        ? recent
-            .map(
-              (doc) => `
-              <tr>
-                <td style="font-weight:600;color:#0b0c0c;">${esc(doc.name)}</td>
-                <td style="color:#1d70b8;">${doc.pages}</td>
-                <td><span class="lip-dash-pill ${doc.folder === "Unfiled" ? "unfiled" : ""}">${esc(doc.folder)}</span></td>
-              </tr>`
-            )
-            .join("")
-        : `<tr><td colspan="3" style="color:#1d70b8;text-align:center;padding:20px;">No documents ingested yet.</td></tr>`;
+      const elKb = document.getElementById("lip-kpi-kb");
+      if (elKb) {
+        elKb.innerHTML = `
+          <div class="overview-kpi-label">KB Organization</div>
+          <div class="overview-kpi-val">${k.filed_documents ?? 0} <span style="font-size:14px;font-weight:600;color:#1d70b8;">/ ${k.documents ?? 0} filed</span></div>
+          <div class="overview-kpi-sub">${(k.total_pages ?? 0).toLocaleString()} pages across ${k.folders ?? 0} folders</div>
+        `;
+      }
+
+      const foldersBox = document.getElementById("lip-dash-folders");
+      if (foldersBox) {
+        const totalDocs = Math.max(1, k.documents || 0);
+        const bars = [
+          ...(d.folder_breakdown || []).map((f) => ({ name: f.name, count: f.count, muted: false })),
+          { name: "Unfiled", count: k.unfiled_documents ?? 0, muted: true },
+        ];
+        foldersBox.innerHTML = bars
+          .map((b) => {
+            const pct = Math.round((b.count / totalDocs) * 100);
+            return `
+              <div class="lip-dash-bar-row">
+                <div class="lip-dash-bar-head">
+                  <span style="font-weight:${b.muted ? 500 : 600};color:${b.muted ? "#505a5f" : "#0b0c0c"};">${esc(b.name)}</span>
+                  <span style="color:#1d70b8;font-weight:600;">${b.count} (${pct}%)</span>
+                </div>
+                <div class="lip-dash-bar-track">
+                  <div class="lip-dash-bar-fill" style="width:${pct}%;${b.muted ? "background:#b1b4b6;" : ""}"></div>
+                </div>
+              </div>`;
+          })
+          .join("");
+      }
+
+      const recentBox = document.getElementById("lip-dash-recent");
+      if (recentBox) {
+        const recent = d.recent_documents || [];
+        recentBox.innerHTML = recent.length
+          ? recent
+              .map(
+                (doc) => `
+                <tr>
+                  <td style="font-weight:600;color:#0b0c0c;">${esc(doc.name)}</td>
+                  <td style="color:#1d70b8;font-weight:600;">${doc.pages}</td>
+                  <td><span class="lip-dash-pill ${doc.folder === "Unfiled" ? "unfiled" : ""}">${esc(doc.folder)}</span></td>
+                </tr>`
+              )
+              .join("")
+          : `<tr><td colspan="3" style="color:#505a5f;text-align:center;padding:20px;">No documents ingested yet.</td></tr>`;
+      }
     } catch {}
   }
 
-  function hookSwitchView() {
-    const orig = window.switchView;
-    if (typeof orig !== "function") return;
-    window.switchView = function (view) {
-      orig(view);
-      if (view === "overview") loadAnalytics();
-    };
+  function hookHooks() {
+    if (typeof window.switchView === "function" && !window.switchView.__lipDashWrapped) {
+      const origSwitch = window.switchView;
+      window.switchView = function (view) {
+        origSwitch(view);
+        if (view === "overview") loadAnalytics();
+      };
+      window.switchView.__lipDashWrapped = true;
+    }
+    if (typeof window.loadOverview === "function" && !window.loadOverview.__lipDashWrapped) {
+      const origLoad = window.loadOverview;
+      window.loadOverview = function () {
+        const res = origLoad.apply(this, arguments);
+        loadAnalytics();
+        return res;
+      };
+      window.loadOverview.__lipDashWrapped = true;
+    }
   }
 
   function init() {
-    mountIntoOverview();
-    hookSwitchView();
+    bindOverviewActions();
+    hookHooks();
     loadAnalytics();
   }
 

@@ -19,47 +19,47 @@
       .lip-ao-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px; }
       .lip-ao-title { font-size:20px; font-weight:700; color:#0b0c0c; margin:0; }
       .lip-ao-sub { font-size:13px; color:#1d70b8; margin:2px 0 0; }
-      .lip-ao-card { background:#fff; border:1px solid #d2e2f1; border-radius:12px; padding:18px; box-shadow:0 1px 3px rgba(31,22,53,.04); }
-      .lip-ao-btn { background:#1d70b8; color:#fff; border:none; border-radius:8px; padding:8px 14px; font-weight:600; font-size:13px; cursor:pointer; }
+      .lip-ao-card { background:#fff; border:1px solid #d2e2f1; border-radius:0; padding:18px; box-shadow:0 1px 3px rgba(31,22,53,.04); }
+      .lip-ao-btn { background:#1d70b8; color:#fff; border:none; border-radius:0; padding:8px 14px; font-weight:600; font-size:13px; cursor:pointer; }
       .lip-ao-btn:hover { background:#0f385c; }
-      .lip-ao-btn-ghost { background:#f4f8fb; color:#0f385c; border:1px solid #d2e2f1; border-radius:8px; padding:7px 12px; font-weight:600; font-size:12.5px; cursor:pointer; }
-      .lip-ao-btn-danger { background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; border-radius:8px; padding:6px 10px; font-weight:600; font-size:12px; cursor:pointer; }
-      .lip-ao-input { border:1px solid #d2e2f1; border-radius:8px; padding:8px 12px; font-size:13.5px; font-family:inherit; width:100%; box-sizing:border-box; }
-      .lip-ao-badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11.5px; font-weight:600; text-transform:uppercase; background:#e8f1f8; color:#0f385c; }
+      .lip-ao-btn-ghost { background:#f4f8fb; color:#0f385c; border:1px solid #d2e2f1; border-radius:0; padding:7px 12px; font-weight:600; font-size:12.5px; cursor:pointer; }
+      .lip-ao-btn-danger { background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; border-radius:0; padding:6px 10px; font-weight:600; font-size:12px; cursor:pointer; }
+      .lip-ao-input { border:1px solid #d2e2f1; border-radius:0; padding:8px 12px; font-size:13.5px; font-family:inherit; width:100%; box-sizing:border-box; }
+      .lip-ao-badge { display:inline-block; padding:2px 8px; border-radius:0; font-size:11.5px; font-weight:600; text-transform:uppercase; background:#e8f1f8; color:#0f385c; }
       .lip-ao-table { width:100%; border-collapse:collapse; font-size:13.5px; }
       .lip-ao-table th { text-align:left; padding:10px 12px; border-bottom:2px solid #e8f1f8; color:#0f385c; font-size:12px; text-transform:uppercase; }
       .lip-ao-table td { padding:12px; border-bottom:1px solid #f4f8fb; vertical-align:top; }
       .lip-ao-pager { display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-size:13px; color:#0f385c; }
       .lip-ao-modal-bg { position:fixed; inset:0; background:rgba(20,12,40,.45); display:none; align-items:center; justify-content:center; z-index:9999; }
       .lip-ao-modal-bg.open { display:flex; }
-      .lip-ao-modal { background:#fff; border-radius:14px; padding:22px; width:min(480px,92vw); box-shadow:0 16px 40px rgba(0,0,0,.2); }
+      .lip-ao-modal { background:#fff; border-radius:0; padding:22px; width:min(480px,92vw); box-shadow:0 16px 40px rgba(0,0,0,.2); }
       .lip-ao-field { margin-bottom:12px; }
       .lip-ao-field label { display:block; font-size:12.5px; font-weight:600; color:#0f385c; margin-bottom:4px; }
       .lip-omni-grid { display:grid; grid-template-columns:1.6fr 1fr; gap:18px; align-items:start; }
       @media (max-width:900px) { .lip-omni-grid { grid-template-columns:1fr; } }
       .lip-omni-tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
-      .lip-omni-tab { border:1px solid #d2e2f1; background:#fff; color:#0f385c; padding:7px 14px; border-radius:999px; font-size:13px; font-weight:600; cursor:pointer; }
+      .lip-omni-tab { border:1px solid #d2e2f1; background:#fff; color:#0f385c; padding:7px 14px; border-radius:0; font-size:13px; font-weight:600; cursor:pointer; }
       .lip-omni-tab.active { background:#1d70b8; color:#fff; border-color:#1d70b8; }
-      .lip-omni-frame { border:1px solid #d2e2f1; border-radius:14px; overflow:hidden; background:#f4f8fb; display:flex; flex-direction:column; height:500px; }
+      .lip-omni-frame { border:1px solid #d2e2f1; border-radius:0; overflow:hidden; background:#f4f8fb; display:flex; flex-direction:column; height:500px; }
       .lip-omni-bar { padding:12px 16px; font-weight:700; font-size:13.5px; color:#fff; display:flex; justify-content:space-between; align-items:center; }
       .lip-omni-bar.whatsapp { background:#075e54; }
       .lip-omni-bar.mobile { background:#1d70b8; }
       .lip-omni-bar.email { background:#334155; }
       .lip-omni-bar.sms { background:#1d4ed8; }
       .lip-omni-msgs { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px; }
-      .lip-omni-bubble { max-width:82%; padding:10px 13px; border-radius:12px; font-size:13.5px; line-height:1.45; white-space:pre-wrap; }
+      .lip-omni-bubble { max-width:82%; padding:10px 13px; border-radius:0; font-size:13.5px; line-height:1.45; white-space:pre-wrap; }
       .lip-omni-bubble.user { align-self:flex-end; background:#1d70b8; color:#fff; border-bottom-right-radius:3px; }
       .lip-omni-bubble.bot { align-self:flex-start; background:#fff; color:#0b0c0c; border:1px solid #d2e2f1; border-bottom-left-radius:3px; }
       .lip-omni-input-row { display:flex; gap:8px; padding:12px; background:#fff; border-top:1px solid #d2e2f1; }
-      .lip-gr-pill { display:flex; align-items:center; gap:6px; padding:7px 10px; border-radius:8px; background:#f4f8fb; border:1px solid #d2e2f1; font-size:12.5px; margin-bottom:6px; color:#0f385c; }
+      .lip-gr-pill { display:flex; align-items:center; gap:6px; padding:7px 10px; border-radius:0; background:#f4f8fb; border:1px solid #d2e2f1; font-size:12.5px; margin-bottom:6px; color:#0f385c; }
       .lip-agent-picker { position:relative; display:inline-block; }
-      .lip-agent-trigger { display:inline-flex; align-items:center; gap:8px; background:#fff; border:1px solid #d2e2f1; border-radius:999px; padding:7px 14px; font-size:13px; font-weight:600; color:#0b0c0c; cursor:pointer; transition:border-color .15s, box-shadow .15s; font-family:inherit; }
+      .lip-agent-trigger { display:inline-flex; align-items:center; gap:8px; background:#fff; border:1px solid #d2e2f1; border-radius:0; padding:7px 14px; font-size:13px; font-weight:600; color:#0b0c0c; cursor:pointer; transition:border-color .15s, box-shadow .15s; font-family:inherit; }
       .lip-agent-trigger:hover, .lip-agent-picker.open .lip-agent-trigger { border-color:#1d70b8; box-shadow:0 0 0 3px rgba(29, 112, 184,.1); }
       .lip-agent-dot { width:8px; height:8px; border-radius:50%; background:#1d70b8; flex-shrink:0; }
-      .lip-agent-tag { font-size:11.5px; font-weight:500; color:#1d70b8; background:#f4f8fb; padding:2px 8px; border-radius:999px; }
-      .lip-agent-menu { position:absolute; right:0; top:calc(100% + 6px); min-width:270px; background:#fff; border:1px solid #d2e2f1; border-radius:12px; box-shadow:0 12px 28px rgba(31,22,53,.14); padding:6px; display:none; z-index:200; }
+      .lip-agent-tag { font-size:11.5px; font-weight:500; color:#1d70b8; background:#f4f8fb; padding:2px 8px; border-radius:0; }
+      .lip-agent-menu { position:absolute; right:0; top:calc(100% + 6px); min-width:270px; background:#fff; border:1px solid #d2e2f1; border-radius:0; box-shadow:0 12px 28px rgba(31,22,53,.14); padding:6px; display:none; z-index:200; }
       .lip-agent-picker.open .lip-agent-menu { display:block; }
-      .lip-agent-opt { display:flex; justify-content:space-between; align-items:center; width:100%; text-align:left; background:transparent; border:none; border-radius:8px; padding:9px 11px; cursor:pointer; font-family:inherit; }
+      .lip-agent-opt { display:flex; justify-content:space-between; align-items:center; width:100%; text-align:left; background:transparent; border:none; border-radius:0; padding:9px 11px; cursor:pointer; font-family:inherit; }
       .lip-agent-opt:hover { background:#f4f8fb; }
       .lip-agent-opt.active { background:#e8f1f8; }
       .lip-agent-opt-name { font-size:13px; font-weight:600; color:#0b0c0c; display:block; }

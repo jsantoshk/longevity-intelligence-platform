@@ -22,15 +22,15 @@
     style.textContent = `
       .lip-kb-grid { display:grid; grid-template-columns:260px 1fr; gap:16px; align-items:start; }
       @media (max-width: 900px) { .lip-kb-grid { grid-template-columns:1fr; } }
-      .lip-kb-folder-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 11px; border-radius:9px; cursor:pointer; font-size:13.5px; color:#0b0c0c; margin-bottom:4px; border:1px solid transparent; transition:background .12s, border-color .12s; }
+      .lip-kb-folder-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 11px; border-radius:0; cursor:pointer; font-size:13.5px; color:#0b0c0c; margin-bottom:4px; border:1px solid transparent; transition:background .12s, border-color .12s; }
       .lip-kb-folder-item:hover { background:#f4f8fb; }
       .lip-kb-folder-item.active { background:#e8f1f8; border-color:#d2e2f1; font-weight:600; color:#0f385c; }
-      .lip-kb-count { font-size:11.5px; font-weight:600; color:#1d70b8; background:#f4f8fb; padding:2px 8px; border-radius:999px; }
+      .lip-kb-count { font-size:11.5px; font-weight:600; color:#1d70b8; background:#f4f8fb; padding:2px 8px; border-radius:0; }
       .lip-kb-folder-item.active .lip-kb-count { background:#fff; color:#1d70b8; }
       .lip-kb-f-actions { display:flex; gap:4px; opacity:0.75; }
-      .lip-kb-f-actions button { background:transparent; border:none; cursor:pointer; font-size:12px; color:#1d70b8; padding:2px 4px; border-radius:4px; }
+      .lip-kb-f-actions button { background:transparent; border:none; cursor:pointer; font-size:12px; color:#1d70b8; padding:2px 4px; border-radius:0; }
       .lip-kb-f-actions button:hover { background:#d2e2f1; color:#0b0c0c; }
-      .lip-kb-move-sel { padding:5px 8px; border-radius:8px; border:1px solid #d2e2f1; background:#fff; font-size:12.5px; color:#0b0c0c; font-family:inherit; max-width:170px; }
+      .lip-kb-move-sel { padding:5px 8px; border-radius:0; border:1px solid #d2e2f1; background:#fff; font-size:12.5px; color:#0b0c0c; font-family:inherit; max-width:170px; }
     `;
     document.head.appendChild(style);
   }
