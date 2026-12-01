@@ -586,26 +586,26 @@ HTML_PAGE = """<!doctype html>
   <title>Dementia360-EA · VITAI — Elevating Life</title>
   <style>
     :root {
-      --teal-dark: #5b21b6;
-      --teal-mid: #7c3aed;
-      --teal-soft: #f3e8ff;
-      --accent: #7c3aed;
-      --accent-dark: #5b21b6;
-      --accent-soft: #f3e8ff;
-      --bg: #f6f6f2;
+      --teal-dark: #003078;
+      --teal-mid: #1d70b8;
+      --teal-soft: #e8f1f8;
+      --accent: #1d70b8;
+      --accent-dark: #003078;
+      --accent-soft: #e8f1f8;
+      --bg: #f3f2f1;
       --surface: #ffffff;
-      --surface-soft: #faf9fc;
+      --surface-soft: #f8f8f8;
       --card: #ffffff;
-      --ink: #160f30;
-      --text: #160f30;
-      --muted: #58526e;
-      --border: #e5e2ee;
+      --ink: #0b0c0c;
+      --text: #0b0c0c;
+      --muted: #505a5f;
+      --border: #d2d6da;
       --danger-bg: #ffe4e6;
       --danger-border: #fecdd3;
       --danger-text: #be123c;
-      --ok-bg: #dcfce7;
-      --ok-text: #059669;
-      --shadow: 0 8px 28px rgba(22, 15, 48, 0.06);
+      --ok-bg: #e6f4ec;
+      --ok-text: #00703c;
+      --shadow: 0 8px 28px rgba(11, 12, 12, 0.06);
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); }
@@ -649,7 +649,7 @@ HTML_PAGE = """<!doctype html>
     .header-badge {
       background: var(--accent-soft);
       color: var(--accent-dark);
-      border: 1px solid #d8b4fe;
+      border: 1px solid #9cc3e4;
       padding: 6px 12px;
       border-radius: 999px;
       font-size: 12px;
@@ -671,7 +671,7 @@ HTML_PAGE = """<!doctype html>
       transition: all 0.15s ease;
     }
     .nav-btn:hover {
-      border-color: #c9c2dc;
+      border-color: #b1b4b6;
       background: var(--surface-soft);
     }
     .nav-btn-accent {
@@ -693,7 +693,7 @@ HTML_PAGE = """<!doctype html>
       padding: 12px 16px; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: all 0.15s ease;
     }
     .step-tab:hover { border-color: var(--teal-mid); }
-    .step-tab.active { border-color: var(--teal-dark); background: var(--teal-soft); box-shadow: 0 3px 10px rgba(124, 58, 237, 0.12); }
+    .step-tab.active { border-color: var(--teal-dark); background: var(--teal-soft); box-shadow: 0 3px 10px rgba(0, 112, 60, 0.12); }
     .step-num {
       width: 28px; height: 28px; border-radius: 50%; background: var(--border); color: var(--text);
       display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0;
@@ -731,9 +731,9 @@ HTML_PAGE = """<!doctype html>
     button:hover { background: #f1f5f9; }
     button.primary { background: var(--teal-dark); color: #fff; border-color: var(--teal-dark); }
     button.primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
-    button.secondary { background: var(--teal-soft); color: var(--teal-dark); border-color: #d8b4fe; }
-    button.voice { background: #059669; color: #fff; border-color: #047857; }
-    button.voice:hover { background: #047857; }
+    button.secondary { background: var(--teal-soft); color: var(--teal-dark); border-color: #9cc3e4; }
+    button.voice { background: #00703c; color: #fff; border-color: #005a30; }
+    button.voice:hover { background: #005a30; }
 
     .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
     .crit-pills { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -752,7 +752,7 @@ HTML_PAGE = """<!doctype html>
     .score-btn.na { width: 42px; font-size: 11px; }
     .score-btn.active-low { background: #dc2626; color: #fff; border-color: #b91c1c; }
     .score-btn.active-mid { background: #d97706; color: #fff; border-color: #b45309; }
-    .score-btn.active-high { background: #059669; color: #fff; border-color: #047857; }
+    .score-btn.active-high { background: #00703c; color: #fff; border-color: #005a30; }
     .score-btn.active-na { background: #475569; color: #fff; border-color: #334155; }
     .q-meta { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
     .q-note-input { padding: 7px 10px; font-size: 12.5px; border: 1px solid #e2e8f0; border-radius: 6px; }
@@ -761,8 +761,8 @@ HTML_PAGE = """<!doctype html>
 
     /* Vitai Core Intelligence Card */
     .vitai-card {
-      background: linear-gradient(180deg, #faf5ff 0%, #ffffff 100%);
-      border: 1.5px solid #d8b4fe; border-radius: 12px; padding: 18px 20px; margin-bottom: 22px;
+      background: linear-gradient(180deg, #f4f8fc 0%, #ffffff 100%);
+      border: 1.5px solid #9cc3e4; border-radius: 12px; padding: 18px 20px; margin-bottom: 22px;
     }
     .vitai-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
     .vitai-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--teal-dark); color: #fff; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.3px; }
@@ -770,11 +770,11 @@ HTML_PAGE = """<!doctype html>
     .vitai-controls select { width: auto; padding: 6px 10px; font-size: 12px; }
     .vitai-controls button { padding: 6px 12px; font-size: 12px; }
     .vitai-headline { font-size: 15.5px; font-weight: 700; color: var(--teal-dark); margin: 0 0 6px 0; }
-    .vitai-summary { font-size: 13.5px; color: #332b4d; line-height: 1.5; margin: 0 0 10px 0; }
-    .vitai-recs { margin: 0; padding-left: 18px; font-size: 13px; color: #160f30; line-height: 1.5; }
+    .vitai-summary { font-size: 13.5px; color: #2b3035; line-height: 1.5; margin: 0 0 10px 0; }
+    .vitai-recs { margin: 0; padding-left: 18px; font-size: 13px; color: #0b0c0c; line-height: 1.5; }
     .vitai-recs li { margin-bottom: 4px; }
     .voice-status { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
-    details.trace { margin-top: 12px; border-top: 1px solid #e5e2ee; padding-top: 10px; font-size: 12px; }
+    details.trace { margin-top: 12px; border-top: 1px solid #d2d6da; padding-top: 10px; font-size: 12px; }
     details.trace summary { cursor: pointer; color: var(--teal-mid); font-weight: 600; }
     .trace-box { background: #14171a; color: #e2e8f0; border-radius: 8px; padding: 10px 12px; margin-top: 8px; max-height: 160px; overflow-y: auto; font-family: Consolas, monospace; font-size: 11.5px; }
     .trace-line { margin-bottom: 4px; }
@@ -810,12 +810,12 @@ HTML_PAGE = """<!doctype html>
     }
   
     .vitai-summary { font-size: 13.5px; line-height: 1.55; color: #1f2937; margin: 8px 0 12px; }
-    .vitai-summary h4 { font-size: 14.5px; font-weight: 700; color: #5b21b6; margin: 12px 0 4px; }
+    .vitai-summary h4 { font-size: 14.5px; font-weight: 700; color: #003078; margin: 12px 0 4px; }
     .vitai-summary h4:first-child { margin-top: 2px; }
     .vitai-summary p { margin: 4px 0 8px; }
     .vitai-summary ul { margin: 4px 0 10px 18px; padding: 0; }
     .vitai-summary li { margin: 3px 0; }
-    .vitai-summary hr { border: 0; border-top: 1px solid #e5e2ee; margin: 10px 0; }
+    .vitai-summary hr { border: 0; border-top: 1px solid #d2d6da; margin: 10px 0; }
     .vitai-summary .safety-note { background: #fff7ed; border-left: 3px solid #ea580c; padding: 8px 10px; border-radius: 4px; font-size: 12.5px; color: #7c2d12; margin-top: 10px; }
   
 /* LIP_UNIFIED_DROPDOWN */
@@ -824,29 +824,29 @@ select {
   -webkit-appearance: none !important;
   -moz-appearance: none !important;
   background-color: var(--surface, #ffffff) !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2358526e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230b0c0c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important;
   background-position: right 12px center !important;
   background-size: 15px 15px !important;
   padding: 8px 36px 8px 13px !important;
   line-height: 1.3 !important;
   vertical-align: middle !important;
-  border: 1.5px solid var(--border, #e5e2ee) !important;
+  border: 1.5px solid var(--border, #d2d6da) !important;
   border-radius: 10px !important;
-  color: var(--ink, #160f30) !important;
+  color: var(--ink, #0b0c0c) !important;
   font-size: 13.5px !important;
   font-weight: 500 !important;
   cursor: pointer !important;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
 }
 select:hover {
-  border-color: #c9c2dc !important;
-  background-color: var(--surface-soft, #faf9fc) !important;
+  border-color: #b1b4b6 !important;
+  background-color: var(--surface-soft, #f8f8f8) !important;
 }
 select:focus {
   outline: none !important;
-  border-color: var(--accent, #7c3aed) !important;
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14) !important;
+  border-color: var(--accent, #1d70b8) !important;
+  box-shadow: 0 0 0 3px rgba(0, 112, 60, 0.14) !important;
 }
 html.coga-contrast select {
   background-color: #111111 !important;
@@ -855,6 +855,192 @@ html.coga-contrast select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23facc15' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
 }
 
+/* VITAI_CIVIC_THEME_START */
+html:not(.coga-contrast) body {
+  background: #f3f2f1;
+  color: #0b0c0c;
+}
+
+/* Civic Blue top bars across all VITAI apps */
+html:not(.coga-contrast) header,
+html:not(.coga-contrast) .topbar,
+html:not(.coga-contrast) .header {
+  background: #1d70b8 !important;
+  border-bottom: 4px solid #003078 !important;
+  color: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html:not(.coga-contrast) header .brand-wordmark-main,
+html:not(.coga-contrast) .topbar .brand-wordmark-main,
+html:not(.coga-contrast) .header-title h1 {
+  color: #ffffff !important;
+}
+
+html:not(.coga-contrast) header .brand-wordmark-sub,
+html:not(.coga-contrast) .topbar .brand-wordmark-sub,
+html:not(.coga-contrast) .header-title p {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+
+/* Header navigation buttons: crisp on blue, Civic Green on hover */
+html:not(.coga-contrast) header .btn,
+html:not(.coga-contrast) .topbar .btn,
+html:not(.coga-contrast) .topbar .btn-ghost,
+html:not(.coga-contrast) .header .nav-btn {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  color: #ffffff !important;
+}
+
+html:not(.coga-contrast) header .btn:hover,
+html:not(.coga-contrast) .topbar .btn:hover,
+html:not(.coga-contrast) .topbar .btn-ghost:hover,
+html:not(.coga-contrast) .header .nav-btn:hover {
+  background: #00703c !important;
+  border-color: #005a30 !important;
+  color: #ffffff !important;
+}
+
+html:not(.coga-contrast) .header .nav-btn-accent {
+  background: #00703c !important;
+  border-color: #005a30 !important;
+  color: #ffffff !important;
+}
+
+html:not(.coga-contrast) .header .nav-btn-accent:hover {
+  background: #005a30 !important;
+  border-color: #004022 !important;
+}
+
+html:not(.coga-contrast) .header .header-badge {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.38) !important;
+  color: #ffffff !important;
+}
+
+html:not(.coga-contrast) header select,
+html:not(.coga-contrast) .topbar select {
+  background-color: #ffffff !important;
+  color: #0b0c0c !important;
+  border-color: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* Primary action buttons: solid Civic Green */
+html:not(.coga-contrast) .btn-primary,
+html:not(.coga-contrast) button.primary {
+  background: #00703c !important;
+  border-color: #005a30 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 0 #002d18 !important;
+}
+
+html:not(.coga-contrast) .btn-primary:hover,
+html:not(.coga-contrast) button.primary:hover {
+  background: #005a30 !important;
+  border-color: #004022 !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+/* Green hover highlights (replaces GOV.UK yellow hover) */
+html:not(.coga-contrast) .btn:hover,
+html:not(.coga-contrast) .btn-secondary:hover,
+html:not(.coga-contrast) .btn-ghost:hover,
+html:not(.coga-contrast) .nav-item:hover,
+html:not(.coga-contrast) .sidebar a:hover,
+html:not(.coga-contrast) .step-tab:hover,
+html:not(.coga-contrast) .setting-card:hover,
+html:not(.coga-contrast) .crit-pill:hover,
+html:not(.coga-contrast) button:not(.primary):not(.voice):not(.score-btn):hover {
+  background-color: #e6f4ec !important;
+  border-color: #00703c !important;
+  color: #005a30 !important;
+}
+
+html:not(.coga-contrast) main a:not(.btn):not(.nav-btn),
+html:not(.coga-contrast) .card a:not(.btn):not(.nav-btn) {
+  color: #1d70b8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+html:not(.coga-contrast) main a:not(.btn):not(.nav-btn):hover,
+html:not(.coga-contrast) .card a:not(.btn):not(.nav-btn):hover {
+  background-color: #e6f4ec;
+  color: #005a30;
+  box-shadow: inset 0 -2px 0 #00703c;
+}
+
+/* Green keyboard focus ring */
+html:not(.coga-contrast) :focus-visible,
+html:not(.coga-contrast) input:focus,
+html:not(.coga-contrast) textarea:focus,
+html:not(.coga-contrast) select:focus {
+  border-color: #00703c !important;
+  outline-color: #00703c !important;
+  box-shadow: 0 0 0 3px rgba(0, 112, 60, 0.22) !important;
+}
+/* VITAI_CIVIC_THEME_END */
+
+/* VITAI_SHARP_BUTTONS_START */
+/* Remove rounded corners on all buttons across the platform */
+button,
+.btn,
+.nav-btn,
+.score-btn,
+.crit-pill,
+a.btn,
+a.nav-btn,
+input[type="button"],
+input[type="submit"],
+[role="button"] {
+  border-radius: 0 !important;
+}
+
+/* GOV.UK-style solid green AI Assistant button with sharp corners & white font */
+html:not(.coga-contrast) .topbar .vitai-ai-btn,
+html:not(.coga-contrast) header .vitai-ai-btn,
+html:not(.coga-contrast) button.vitai-ai-btn,
+html:not(.coga-contrast) a.vitai-ai-btn,
+html:not(.coga-contrast) .vitai-ai-btn {
+  background: #00703c !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: 0 3px 0 #002d18 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em;
+  transition: background-color 0.12s ease, transform 0.08s ease;
+}
+
+html:not(.coga-contrast) .vitai-ai-btn svg,
+html:not(.coga-contrast) .vitai-ai-btn path,
+html:not(.coga-contrast) .vitai-ai-btn circle,
+html:not(.coga-contrast) .vitai-ai-btn line {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+html:not(.coga-contrast) .topbar .vitai-ai-btn:hover,
+html:not(.coga-contrast) header .vitai-ai-btn:hover,
+html:not(.coga-contrast) button.vitai-ai-btn:hover,
+html:not(.coga-contrast) a.vitai-ai-btn:hover,
+html:not(.coga-contrast) .vitai-ai-btn:hover {
+  background: #005a30 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  box-shadow: 0 3px 0 #002d18 !important;
+}
+
+html:not(.coga-contrast) .vitai-ai-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #002d18 !important;
+}
+/* VITAI_SHARP_BUTTONS_END */
 </style>
 </head>
 <body>

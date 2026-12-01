@@ -59,7 +59,7 @@
       </div>
       <div id="lip-rbac-modal-bg" class="lip-ao-modal-bg">
         <div class="lip-ao-modal">
-          <h3 id="lip-rbac-modal-title" style="margin:0 0 14px;color:#1f1635;">New Item</h3>
+          <h3 id="lip-rbac-modal-title" style="margin:0 0 14px;color:#0b0c0c;">New Item</h3>
           <div id="lip-rbac-modal-fields"></div>
           <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
             <button id="lip-rbac-cancel" class="lip-ao-btn-ghost">Cancel</button>
@@ -104,7 +104,7 @@
               <button class="lip-ao-btn-danger" data-del-id="${u.id}">Delete</button>
             </td>
           </tr>`).join("")
-        : `<tr><td colspan="5" style="color:#645c7a;">No users found.</td></tr>`;
+        : `<tr><td colspan="5" style="color:#1d70b8;">No users found.</td></tr>`;
     } else if (STATE.tab === "agents") {
       thead.innerHTML = `<tr><th>Agent Name</th><th>Model</th><th>Persona</th><th>Status</th><th>Actions</th></tr>`;
       tbody.innerHTML = STATE.items.length
@@ -119,7 +119,7 @@
               <button class="lip-ao-btn-danger" data-del-id="${a.id}">Delete</button>
             </td>
           </tr>`).join("")
-        : `<tr><td colspan="5" style="color:#645c7a;">No agents found.</td></tr>`;
+        : `<tr><td colspan="5" style="color:#1d70b8;">No agents found.</td></tr>`;
     } else {
       thead.innerHTML = `<tr><th>Persona Name</th><th>Tone</th><th>System Instructions</th><th>Actions</th></tr>`;
       tbody.innerHTML = STATE.items.length
@@ -133,7 +133,7 @@
               <button class="lip-ao-btn-danger" data-del-id="${p.id}">Delete</button>
             </td>
           </tr>`).join("")
-        : `<tr><td colspan="4" style="color:#645c7a;">No personas found.</td></tr>`;
+        : `<tr><td colspan="4" style="color:#1d70b8;">No personas found.</td></tr>`;
     }
 
     document.getElementById("lip-rbac-count").textContent = `Page ${data.page} of ${data.total_pages} (${data.total} total)`;

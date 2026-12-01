@@ -9,23 +9,23 @@
   <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f6f6f2;
+      --bg: #f3f2f1;
       --surface: #ffffff;
-      --surface-soft: #faf9fc;
-      --ink: #160f30;
-      --ink-muted: #58526e;
-      --border: #e5e2ee;
-      --accent: #7c3aed;
-      --accent-dark: #5b21b6;
-      --accent-soft: #f3e8ff;
-      --emerald: #059669;
-      --emerald-bg: #dcfce7;
+      --surface-soft: #f8f8f8;
+      --ink: #0b0c0c;
+      --ink-muted: #505a5f;
+      --border: #d2d6da;
+      --accent: #1d70b8;
+      --accent-dark: #003078;
+      --accent-soft: #e8f1f8;
+      --emerald: #00703c;
+      --emerald-bg: #e6f4ec;
       --amber: #b45309;
       --amber-bg: #fef3c7;
       --rose: #be123c;
       --rose-bg: #ffe4e6;
       --radius: 14px;
-      --shadow: 0 8px 28px rgba(22, 15, 48, 0.06);
+      --shadow: 0 8px 28px rgba(11, 12, 12, 0.06);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     button, input, select, textarea { font-family: inherit; }
@@ -80,7 +80,7 @@
     select:focus {
       outline: none;
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
+      box-shadow: 0 0 0 3px rgba(0, 112, 60, 0.14);
     }
     .btn {
       display: inline-flex;
@@ -98,15 +98,15 @@
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    .btn:hover { background: var(--surface-soft); border-color: #c9c2dc; }
+    .btn:hover { background: var(--surface-soft); border-color: #b1b4b6; }
     .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     .btn-primary {
-      background: linear-gradient(135deg, #6d28d9, #9333ea);
+      background: linear-gradient(135deg, #1d70b8, #003078);
       color: #fff;
       border-color: transparent;
-      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.25);
+      box-shadow: 0 4px 14px rgba(0, 112, 60, 0.25);
     }
-    .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); background: linear-gradient(135deg, #6d28d9, #9333ea); }
+    .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); background: linear-gradient(135deg, #1d70b8, #003078); }
     .btn-sm { padding: 6px 12px; font-size: 12.5px; border-radius: 8px; }
     button:disabled { opacity: 0.6; cursor: wait; transform: none; }
 
@@ -193,29 +193,29 @@ select {
   -webkit-appearance: none !important;
   -moz-appearance: none !important;
   background-color: var(--surface, #ffffff) !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2358526e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230b0c0c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important;
   background-position: right 12px center !important;
   background-size: 15px 15px !important;
   padding: 8px 36px 8px 13px !important;
   line-height: 1.3 !important;
   vertical-align: middle !important;
-  border: 1.5px solid var(--border, #e5e2ee) !important;
+  border: 1.5px solid var(--border, #d2d6da) !important;
   border-radius: 10px !important;
-  color: var(--ink, #160f30) !important;
+  color: var(--ink, #0b0c0c) !important;
   font-size: 13.5px !important;
   font-weight: 500 !important;
   cursor: pointer !important;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
 }
 select:hover {
-  border-color: #c9c2dc !important;
-  background-color: var(--surface-soft, #faf9fc) !important;
+  border-color: #b1b4b6 !important;
+  background-color: var(--surface-soft, #f8f8f8) !important;
 }
 select:focus {
   outline: none !important;
-  border-color: var(--accent, #7c3aed) !important;
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14) !important;
+  border-color: var(--accent, #1d70b8) !important;
+  box-shadow: 0 0 0 3px rgba(0, 112, 60, 0.14) !important;
 }
 html.coga-contrast select {
   background-color: #111111 !important;
@@ -234,7 +234,7 @@ html.coga-contrast select {
       font-size: 12px; color: var(--text, #0f172a); background: #f8fafc;
       transition: border-color 0.15s, background 0.15s;
     }
-    .solid-input:focus { outline: none; border-color: #7c3aed; background: #ffffff; }
+    .solid-input:focus { outline: none; border-color: #1d70b8; background: #ffffff; }
     .solid-textarea { min-height: 76px; resize: vertical; font-family: inherit; line-height: 1.45; }
     .solid-scopes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 2px; }
     .solid-scope-pill {
@@ -243,26 +243,212 @@ html.coga-contrast select {
       background: #f8fafc; font-size: 11.5px; font-weight: 500; cursor: pointer;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .solid-scope-pill input { accent-color: #7c3aed; margin: 0; cursor: pointer; flex-shrink: 0; }
+    .solid-scope-pill input { accent-color: #1d70b8; margin: 0; cursor: pointer; flex-shrink: 0; }
     .solid-divider { border: 0; border-top: 1px solid var(--border, #e2e8f0); margin: 2px 0; }
     .solid-btn-secondary {
       width: 100%; padding: 8px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
-      border: 1px solid #d8b4fe; background: #f5f3ff; color: #6d28d9; cursor: pointer;
+      border: 1px solid #9cc3e4; background: #f0f6fb; color: #1d70b8; cursor: pointer;
       transition: background 0.15s, border-color 0.15s;
     }
-    .solid-btn-secondary:hover { background: #ede9fe; border-color: #c4b5fd; }
+    .solid-btn-secondary:hover { background: #e8f1f8; border-color: #9cc3e4; }
     .solid-btn-primary {
       width: 100%; padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
-      border: none; background: linear-gradient(135deg, #7c3aed, #6d28d9); color: #ffffff;
-      cursor: pointer; white-space: nowrap; box-shadow: 0 2px 6px rgba(124, 58, 237, 0.25);
+      border: none; background: linear-gradient(135deg, #1d70b8, #1d70b8); color: #ffffff;
+      cursor: pointer; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 112, 60, 0.25);
       transition: opacity 0.15s, transform 0.1s;
     }
     .solid-btn-primary:hover { opacity: 0.94; }
     .solid-btn-primary:active { transform: translateY(1px); }
-    .solid-status { font-size: 12px; font-weight: 500; color: #059669; }
+    .solid-status { font-size: 12px; font-weight: 500; color: #00703c; }
     .solid-status:empty { display: none; }
 
-  </style>
+/* VITAI_CIVIC_THEME_START */
+html:not(.coga-contrast) body {
+  background: #f3f2f1;
+  color: #0b0c0c;
+}
+
+/* Civic Blue top bars across all VITAI apps */
+html:not(.coga-contrast) header,
+html:not(.coga-contrast) .topbar,
+html:not(.coga-contrast) .header {
+  background: #1d70b8 !important;
+  border-bottom: 4px solid #003078 !important;
+  color: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html:not(.coga-contrast) header .brand-wordmark-main,
+html:not(.coga-contrast) .topbar .brand-wordmark-main,
+html:not(.coga-contrast) .header-title h1 {
+  color: #ffffff !important;
+}
+
+html:not(.coga-contrast) header .brand-wordmark-sub,
+html:not(.coga-contrast) .topbar .brand-wordmark-sub,
+html:not(.coga-contrast) .header-title p {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+
+/* Header navigation buttons: crisp on blue, Civic Green on hover */
+html:not(.coga-contrast) header .btn,
+html:not(.coga-contrast) .topbar .btn,
+html:not(.coga-contrast) .topbar .btn-ghost,
+html:not(.coga-contrast) .header .nav-btn {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  color: #ffffff !important;
+}
+
+html:not(.coga-contrast) header .btn:hover,
+html:not(.coga-contrast) .topbar .btn:hover,
+html:not(.coga-contrast) .topbar .btn-ghost:hover,
+html:not(.coga-contrast) .header .nav-btn:hover {
+  background: #00703c !important;
+  border-color: #005a30 !important;
+  color: #ffffff !important;
+}
+
+html:not(.coga-contrast) .header .nav-btn-accent {
+  background: #00703c !important;
+  border-color: #005a30 !important;
+  color: #ffffff !important;
+}
+
+html:not(.coga-contrast) .header .nav-btn-accent:hover {
+  background: #005a30 !important;
+  border-color: #004022 !important;
+}
+
+html:not(.coga-contrast) .header .header-badge {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.38) !important;
+  color: #ffffff !important;
+}
+
+html:not(.coga-contrast) header select,
+html:not(.coga-contrast) .topbar select {
+  background-color: #ffffff !important;
+  color: #0b0c0c !important;
+  border-color: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* Primary action buttons: solid Civic Green */
+html:not(.coga-contrast) .btn-primary,
+html:not(.coga-contrast) button.primary {
+  background: #00703c !important;
+  border-color: #005a30 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 0 #002d18 !important;
+}
+
+html:not(.coga-contrast) .btn-primary:hover,
+html:not(.coga-contrast) button.primary:hover {
+  background: #005a30 !important;
+  border-color: #004022 !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+/* Green hover highlights (replaces GOV.UK yellow hover) */
+html:not(.coga-contrast) .btn:hover,
+html:not(.coga-contrast) .btn-secondary:hover,
+html:not(.coga-contrast) .btn-ghost:hover,
+html:not(.coga-contrast) .nav-item:hover,
+html:not(.coga-contrast) .sidebar a:hover,
+html:not(.coga-contrast) .step-tab:hover,
+html:not(.coga-contrast) .setting-card:hover,
+html:not(.coga-contrast) .crit-pill:hover,
+html:not(.coga-contrast) button:not(.primary):not(.voice):not(.score-btn):hover {
+  background-color: #e6f4ec !important;
+  border-color: #00703c !important;
+  color: #005a30 !important;
+}
+
+html:not(.coga-contrast) main a:not(.btn):not(.nav-btn),
+html:not(.coga-contrast) .card a:not(.btn):not(.nav-btn) {
+  color: #1d70b8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+html:not(.coga-contrast) main a:not(.btn):not(.nav-btn):hover,
+html:not(.coga-contrast) .card a:not(.btn):not(.nav-btn):hover {
+  background-color: #e6f4ec;
+  color: #005a30;
+  box-shadow: inset 0 -2px 0 #00703c;
+}
+
+/* Green keyboard focus ring */
+html:not(.coga-contrast) :focus-visible,
+html:not(.coga-contrast) input:focus,
+html:not(.coga-contrast) textarea:focus,
+html:not(.coga-contrast) select:focus {
+  border-color: #00703c !important;
+  outline-color: #00703c !important;
+  box-shadow: 0 0 0 3px rgba(0, 112, 60, 0.22) !important;
+}
+/* VITAI_CIVIC_THEME_END */
+
+/* VITAI_SHARP_BUTTONS_START */
+/* Remove rounded corners on all buttons across the platform */
+button,
+.btn,
+.nav-btn,
+.score-btn,
+.crit-pill,
+a.btn,
+a.nav-btn,
+input[type="button"],
+input[type="submit"],
+[role="button"] {
+  border-radius: 0 !important;
+}
+
+/* GOV.UK-style solid green AI Assistant button with sharp corners & white font */
+html:not(.coga-contrast) .topbar .vitai-ai-btn,
+html:not(.coga-contrast) header .vitai-ai-btn,
+html:not(.coga-contrast) button.vitai-ai-btn,
+html:not(.coga-contrast) a.vitai-ai-btn,
+html:not(.coga-contrast) .vitai-ai-btn {
+  background: #00703c !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: 0 3px 0 #002d18 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em;
+  transition: background-color 0.12s ease, transform 0.08s ease;
+}
+
+html:not(.coga-contrast) .vitai-ai-btn svg,
+html:not(.coga-contrast) .vitai-ai-btn path,
+html:not(.coga-contrast) .vitai-ai-btn circle,
+html:not(.coga-contrast) .vitai-ai-btn line {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+html:not(.coga-contrast) .topbar .vitai-ai-btn:hover,
+html:not(.coga-contrast) header .vitai-ai-btn:hover,
+html:not(.coga-contrast) button.vitai-ai-btn:hover,
+html:not(.coga-contrast) a.vitai-ai-btn:hover,
+html:not(.coga-contrast) .vitai-ai-btn:hover {
+  background: #005a30 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  box-shadow: 0 3px 0 #002d18 !important;
+}
+
+html:not(.coga-contrast) .vitai-ai-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #002d18 !important;
+}
+/* VITAI_SHARP_BUTTONS_END */
+</style>
 </head>
 <body>
   <header>

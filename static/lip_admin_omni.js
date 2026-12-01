@@ -17,54 +17,54 @@
     style.id = "lip-admin-omni-css";
     style.textContent = `
       .lip-ao-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px; }
-      .lip-ao-title { font-size:20px; font-weight:700; color:#1f1635; margin:0; }
-      .lip-ao-sub { font-size:13px; color:#645c7a; margin:2px 0 0; }
-      .lip-ao-card { background:#fff; border:1px solid #e6e1f2; border-radius:12px; padding:18px; box-shadow:0 1px 3px rgba(31,22,53,.04); }
-      .lip-ao-btn { background:#6d28d9; color:#fff; border:none; border-radius:8px; padding:8px 14px; font-weight:600; font-size:13px; cursor:pointer; }
-      .lip-ao-btn:hover { background:#5b21b6; }
-      .lip-ao-btn-ghost { background:#f5f2fc; color:#4c1d95; border:1px solid #dfd7f5; border-radius:8px; padding:7px 12px; font-weight:600; font-size:12.5px; cursor:pointer; }
+      .lip-ao-title { font-size:20px; font-weight:700; color:#0b0c0c; margin:0; }
+      .lip-ao-sub { font-size:13px; color:#1d70b8; margin:2px 0 0; }
+      .lip-ao-card { background:#fff; border:1px solid #d2e2f1; border-radius:12px; padding:18px; box-shadow:0 1px 3px rgba(31,22,53,.04); }
+      .lip-ao-btn { background:#1d70b8; color:#fff; border:none; border-radius:8px; padding:8px 14px; font-weight:600; font-size:13px; cursor:pointer; }
+      .lip-ao-btn:hover { background:#0f385c; }
+      .lip-ao-btn-ghost { background:#f4f8fb; color:#0f385c; border:1px solid #d2e2f1; border-radius:8px; padding:7px 12px; font-weight:600; font-size:12.5px; cursor:pointer; }
       .lip-ao-btn-danger { background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; border-radius:8px; padding:6px 10px; font-weight:600; font-size:12px; cursor:pointer; }
-      .lip-ao-input { border:1px solid #d9d2eb; border-radius:8px; padding:8px 12px; font-size:13.5px; font-family:inherit; width:100%; box-sizing:border-box; }
-      .lip-ao-badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11.5px; font-weight:600; text-transform:uppercase; background:#ede9fe; color:#5b21b6; }
+      .lip-ao-input { border:1px solid #d2e2f1; border-radius:8px; padding:8px 12px; font-size:13.5px; font-family:inherit; width:100%; box-sizing:border-box; }
+      .lip-ao-badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11.5px; font-weight:600; text-transform:uppercase; background:#e8f1f8; color:#0f385c; }
       .lip-ao-table { width:100%; border-collapse:collapse; font-size:13.5px; }
-      .lip-ao-table th { text-align:left; padding:10px 12px; border-bottom:2px solid #ede9fe; color:#5b5270; font-size:12px; text-transform:uppercase; }
-      .lip-ao-table td { padding:12px; border-bottom:1px solid #f2effa; vertical-align:top; }
-      .lip-ao-pager { display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-size:13px; color:#5b5270; }
+      .lip-ao-table th { text-align:left; padding:10px 12px; border-bottom:2px solid #e8f1f8; color:#0f385c; font-size:12px; text-transform:uppercase; }
+      .lip-ao-table td { padding:12px; border-bottom:1px solid #f4f8fb; vertical-align:top; }
+      .lip-ao-pager { display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-size:13px; color:#0f385c; }
       .lip-ao-modal-bg { position:fixed; inset:0; background:rgba(20,12,40,.45); display:none; align-items:center; justify-content:center; z-index:9999; }
       .lip-ao-modal-bg.open { display:flex; }
       .lip-ao-modal { background:#fff; border-radius:14px; padding:22px; width:min(480px,92vw); box-shadow:0 16px 40px rgba(0,0,0,.2); }
       .lip-ao-field { margin-bottom:12px; }
-      .lip-ao-field label { display:block; font-size:12.5px; font-weight:600; color:#3d3554; margin-bottom:4px; }
+      .lip-ao-field label { display:block; font-size:12.5px; font-weight:600; color:#0f385c; margin-bottom:4px; }
       .lip-omni-grid { display:grid; grid-template-columns:1.6fr 1fr; gap:18px; align-items:start; }
       @media (max-width:900px) { .lip-omni-grid { grid-template-columns:1fr; } }
       .lip-omni-tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
-      .lip-omni-tab { border:1px solid #dfd7f5; background:#fff; color:#4c1d95; padding:7px 14px; border-radius:999px; font-size:13px; font-weight:600; cursor:pointer; }
-      .lip-omni-tab.active { background:#6d28d9; color:#fff; border-color:#6d28d9; }
-      .lip-omni-frame { border:1px solid #dcd5ee; border-radius:14px; overflow:hidden; background:#faf9fd; display:flex; flex-direction:column; height:500px; }
+      .lip-omni-tab { border:1px solid #d2e2f1; background:#fff; color:#0f385c; padding:7px 14px; border-radius:999px; font-size:13px; font-weight:600; cursor:pointer; }
+      .lip-omni-tab.active { background:#1d70b8; color:#fff; border-color:#1d70b8; }
+      .lip-omni-frame { border:1px solid #d2e2f1; border-radius:14px; overflow:hidden; background:#f4f8fb; display:flex; flex-direction:column; height:500px; }
       .lip-omni-bar { padding:12px 16px; font-weight:700; font-size:13.5px; color:#fff; display:flex; justify-content:space-between; align-items:center; }
       .lip-omni-bar.whatsapp { background:#075e54; }
-      .lip-omni-bar.mobile { background:#6d28d9; }
+      .lip-omni-bar.mobile { background:#1d70b8; }
       .lip-omni-bar.email { background:#334155; }
       .lip-omni-bar.sms { background:#1d4ed8; }
       .lip-omni-msgs { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px; }
       .lip-omni-bubble { max-width:82%; padding:10px 13px; border-radius:12px; font-size:13.5px; line-height:1.45; white-space:pre-wrap; }
-      .lip-omni-bubble.user { align-self:flex-end; background:#6d28d9; color:#fff; border-bottom-right-radius:3px; }
-      .lip-omni-bubble.bot { align-self:flex-start; background:#fff; color:#1f1635; border:1px solid #e6e1f2; border-bottom-left-radius:3px; }
-      .lip-omni-input-row { display:flex; gap:8px; padding:12px; background:#fff; border-top:1px solid #e6e1f2; }
-      .lip-gr-pill { display:flex; align-items:center; gap:6px; padding:7px 10px; border-radius:8px; background:#f5f2fc; border:1px solid #e6e1f2; font-size:12.5px; margin-bottom:6px; color:#3b1c7a; }
+      .lip-omni-bubble.user { align-self:flex-end; background:#1d70b8; color:#fff; border-bottom-right-radius:3px; }
+      .lip-omni-bubble.bot { align-self:flex-start; background:#fff; color:#0b0c0c; border:1px solid #d2e2f1; border-bottom-left-radius:3px; }
+      .lip-omni-input-row { display:flex; gap:8px; padding:12px; background:#fff; border-top:1px solid #d2e2f1; }
+      .lip-gr-pill { display:flex; align-items:center; gap:6px; padding:7px 10px; border-radius:8px; background:#f4f8fb; border:1px solid #d2e2f1; font-size:12.5px; margin-bottom:6px; color:#0f385c; }
       .lip-agent-picker { position:relative; display:inline-block; }
-      .lip-agent-trigger { display:inline-flex; align-items:center; gap:8px; background:#fff; border:1px solid #dfd7f5; border-radius:999px; padding:7px 14px; font-size:13px; font-weight:600; color:#1f1635; cursor:pointer; transition:border-color .15s, box-shadow .15s; font-family:inherit; }
-      .lip-agent-trigger:hover, .lip-agent-picker.open .lip-agent-trigger { border-color:#6d28d9; box-shadow:0 0 0 3px rgba(109,40,217,.1); }
-      .lip-agent-dot { width:8px; height:8px; border-radius:50%; background:#6d28d9; flex-shrink:0; }
-      .lip-agent-tag { font-size:11.5px; font-weight:500; color:#645c7a; background:#f5f2fc; padding:2px 8px; border-radius:999px; }
-      .lip-agent-menu { position:absolute; right:0; top:calc(100% + 6px); min-width:270px; background:#fff; border:1px solid #e6e1f2; border-radius:12px; box-shadow:0 12px 28px rgba(31,22,53,.14); padding:6px; display:none; z-index:200; }
+      .lip-agent-trigger { display:inline-flex; align-items:center; gap:8px; background:#fff; border:1px solid #d2e2f1; border-radius:999px; padding:7px 14px; font-size:13px; font-weight:600; color:#0b0c0c; cursor:pointer; transition:border-color .15s, box-shadow .15s; font-family:inherit; }
+      .lip-agent-trigger:hover, .lip-agent-picker.open .lip-agent-trigger { border-color:#1d70b8; box-shadow:0 0 0 3px rgba(29, 112, 184,.1); }
+      .lip-agent-dot { width:8px; height:8px; border-radius:50%; background:#1d70b8; flex-shrink:0; }
+      .lip-agent-tag { font-size:11.5px; font-weight:500; color:#1d70b8; background:#f4f8fb; padding:2px 8px; border-radius:999px; }
+      .lip-agent-menu { position:absolute; right:0; top:calc(100% + 6px); min-width:270px; background:#fff; border:1px solid #d2e2f1; border-radius:12px; box-shadow:0 12px 28px rgba(31,22,53,.14); padding:6px; display:none; z-index:200; }
       .lip-agent-picker.open .lip-agent-menu { display:block; }
       .lip-agent-opt { display:flex; justify-content:space-between; align-items:center; width:100%; text-align:left; background:transparent; border:none; border-radius:8px; padding:9px 11px; cursor:pointer; font-family:inherit; }
-      .lip-agent-opt:hover { background:#f5f2fc; }
-      .lip-agent-opt.active { background:#ede9fe; }
-      .lip-agent-opt-name { font-size:13px; font-weight:600; color:#1f1635; display:block; }
-      .lip-agent-opt-sub { font-size:11.5px; color:#645c7a; display:block; margin-top:1px; }
-      .lip-agent-check { color:#6d28d9; font-weight:700; font-size:13px; }
+      .lip-agent-opt:hover { background:#f4f8fb; }
+      .lip-agent-opt.active { background:#e8f1f8; }
+      .lip-agent-opt-name { font-size:13px; font-weight:600; color:#0b0c0c; display:block; }
+      .lip-agent-opt-sub { font-size:11.5px; color:#1d70b8; display:block; margin-top:1px; }
+      .lip-agent-check { color:#1d70b8; font-weight:700; font-size:13px; }
     `;
     document.head.appendChild(style);
   }
@@ -124,7 +124,7 @@
       </div>
       <div id="lip-gr-modal-bg" class="lip-ao-modal-bg">
         <div class="lip-ao-modal">
-          <h3 id="lip-gr-modal-title" style="margin:0 0 14px;color:#1f1635;">New Guardrail</h3>
+          <h3 id="lip-gr-modal-title" style="margin:0 0 14px;color:#0b0c0c;">New Guardrail</h3>
           <div class="lip-ao-field"><label>Name</label><input id="lip-gr-name" class="lip-ao-input" placeholder="e.g., No Clinical Diagnosis" /></div>
           <div class="lip-ao-field"><label>Rule Type</label>
             <select id="lip-gr-type" class="lip-ao-input">
@@ -182,9 +182,9 @@
           </div>
         </div>
         <div class="lip-ao-card">
-          <h3 style="margin:0 0 10px;font-size:15px;color:#1f1635;">Live Governance & Context</h3>
-          <div id="lip-omni-meta" style="font-size:12.5px;color:#5b5270;margin-bottom:12px;">Send a message to inspect applied guardrails and channel formatting.</div>
-          <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:#645c7a;margin-bottom:8px;">Active Guardrails</div>
+          <h3 style="margin:0 0 10px;font-size:15px;color:#0b0c0c;">Live Governance & Context</h3>
+          <div id="lip-omni-meta" style="font-size:12.5px;color:#0f385c;margin-bottom:12px;">Send a message to inspect applied guardrails and channel formatting.</div>
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:#1d70b8;margin-bottom:8px;">Active Guardrails</div>
           <div id="lip-omni-guardrails">Loading...</div>
         </div>
       </div>
@@ -204,7 +204,7 @@
     const tbody = document.getElementById("lip-gr-tbody");
     if (!tbody) return;
     if (!STATE.grItems.length) {
-      tbody.innerHTML = `<tr><td colspan="5" style="color:#645c7a;">No guardrails found.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" style="color:#1d70b8;">No guardrails found.</td></tr>`;
     } else {
       tbody.innerHTML = STATE.grItems.map((g) => `
         <tr>
@@ -232,7 +232,7 @@
     const active = (data.items || []).filter((g) => g.enabled);
     box.innerHTML = active.length
       ? active.map((g) => `<div class="lip-gr-pill"><strong>[${esc(g.rule_type)}]</strong> ${esc(g.name)}</div>`).join("")
-      : `<div style="font-size:12.5px;color:#645c7a;">No active guardrails enabled.</div>`;
+      : `<div style="font-size:12.5px;color:#1d70b8;">No active guardrails enabled.</div>`;
   }
 
   async function loadOmniAgents() {

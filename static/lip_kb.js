@@ -22,15 +22,15 @@
     style.textContent = `
       .lip-kb-grid { display:grid; grid-template-columns:260px 1fr; gap:16px; align-items:start; }
       @media (max-width: 900px) { .lip-kb-grid { grid-template-columns:1fr; } }
-      .lip-kb-folder-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 11px; border-radius:9px; cursor:pointer; font-size:13.5px; color:#1f1635; margin-bottom:4px; border:1px solid transparent; transition:background .12s, border-color .12s; }
-      .lip-kb-folder-item:hover { background:#f5f2fc; }
-      .lip-kb-folder-item.active { background:#ede9fe; border-color:#d8cff7; font-weight:600; color:#4c1d95; }
-      .lip-kb-count { font-size:11.5px; font-weight:600; color:#645c7a; background:#f3effa; padding:2px 8px; border-radius:999px; }
-      .lip-kb-folder-item.active .lip-kb-count { background:#fff; color:#6d28d9; }
+      .lip-kb-folder-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 11px; border-radius:9px; cursor:pointer; font-size:13.5px; color:#0b0c0c; margin-bottom:4px; border:1px solid transparent; transition:background .12s, border-color .12s; }
+      .lip-kb-folder-item:hover { background:#f4f8fb; }
+      .lip-kb-folder-item.active { background:#e8f1f8; border-color:#d2e2f1; font-weight:600; color:#0f385c; }
+      .lip-kb-count { font-size:11.5px; font-weight:600; color:#1d70b8; background:#f4f8fb; padding:2px 8px; border-radius:999px; }
+      .lip-kb-folder-item.active .lip-kb-count { background:#fff; color:#1d70b8; }
       .lip-kb-f-actions { display:flex; gap:4px; opacity:0.75; }
-      .lip-kb-f-actions button { background:transparent; border:none; cursor:pointer; font-size:12px; color:#645c7a; padding:2px 4px; border-radius:4px; }
-      .lip-kb-f-actions button:hover { background:#e6e1f2; color:#1f1635; }
-      .lip-kb-move-sel { padding:5px 8px; border-radius:8px; border:1px solid #dfd7f5; background:#fff; font-size:12.5px; color:#1f1635; font-family:inherit; max-width:170px; }
+      .lip-kb-f-actions button { background:transparent; border:none; cursor:pointer; font-size:12px; color:#1d70b8; padding:2px 4px; border-radius:4px; }
+      .lip-kb-f-actions button:hover { background:#d2e2f1; color:#0b0c0c; }
+      .lip-kb-move-sel { padding:5px 8px; border-radius:8px; border:1px solid #d2e2f1; background:#fff; font-size:12.5px; color:#0b0c0c; font-family:inherit; max-width:170px; }
     `;
     document.head.appendChild(style);
   }
@@ -66,14 +66,14 @@
 
       <div class="lip-kb-grid">
         <div class="lip-ao-card" style="padding:12px;">
-          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#645c7a;margin:2px 6px 10px;">Folders</div>
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#1d70b8;margin:2px 6px 10px;">Folders</div>
           <div id="lip-kb-folder-list">Loading...</div>
         </div>
 
         <div class="lip-ao-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #ece8f5;">
-            <strong id="lip-kb-active-title" style="color:#1f1635;font-size:14.5px;">All Documents</strong>
-            <span id="lip-kb-active-desc" style="font-size:12.5px;color:#645c7a;"></span>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #d2e2f1;">
+            <strong id="lip-kb-active-title" style="color:#0b0c0c;font-size:14.5px;">All Documents</strong>
+            <span id="lip-kb-active-desc" style="font-size:12.5px;color:#1d70b8;"></span>
           </div>
           <table class="lip-ao-table">
             <thead>
@@ -98,7 +98,7 @@
 
       <div id="lip-kb-modal-bg" class="lip-ao-modal-bg">
         <div class="lip-ao-modal">
-          <h3 id="lip-kb-modal-title" style="margin:0 0 14px;color:#1f1635;">New Folder</h3>
+          <h3 id="lip-kb-modal-title" style="margin:0 0 14px;color:#0b0c0c;">New Folder</h3>
           <div class="lip-ao-field">
             <label>Folder Name</label>
             <input id="lip-kb-f-name" class="lip-ao-input" placeholder="e.g. Healthy Ageing Policy" />
@@ -142,7 +142,7 @@
           <span>${esc(f.name)}</span>
           <span class="lip-kb-count">${f.count}</span>
         </div>`),
-      `<div style="height:1px;background:#ece8f5;margin:8px 4px;"></div>`,
+      `<div style="height:1px;background:#d2e2f1;margin:8px 4px;"></div>`,
       ...STATE.folders.map((f) => `
         <div class="lip-kb-folder-item ${STATE.selectedFolder === String(f.id) ? "active" : ""}" data-folder-id="${f.id}">
           <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(f.description || f.name)}">${esc(f.name)}</span>
@@ -182,7 +182,7 @@
 
     const tbody = document.getElementById("lip-kb-tbody");
     if (!STATE.docs.length) {
-      tbody.innerHTML = `<tr><td colspan="4" style="color:#645c7a;padding:24px;text-align:center;">No documents in this view.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="4" style="color:#1d70b8;padding:24px;text-align:center;">No documents in this view.</td></tr>`;
     } else {
       const folderOpts = (currentId) =>
         `<option value="" ${!currentId ? "selected" : ""}>Unfiled</option>` +
@@ -195,10 +195,10 @@
           <tr>
             <td>
               <strong>${esc(d.name)}</strong>
-              <div style="font-size:11.5px;color:#645c7a;">${d.pages ?? 0} pages</div>
+              <div style="font-size:11.5px;color:#1d70b8;">${d.pages ?? 0} pages</div>
             </td>
-            <td style="font-size:12.5px;color:#4a435e;">${esc(meta)}</td>
-            <td style="font-size:12.5px;color:#4a435e;">${esc(entities)}</td>
+            <td style="font-size:12.5px;color:#0f385c;">${esc(meta)}</td>
+            <td style="font-size:12.5px;color:#0f385c;">${esc(entities)}</td>
             <td>
               <select class="lip-kb-move-sel" data-move-sha="${esc(d.sha256)}">
                 ${folderOpts(d.folder_id)}

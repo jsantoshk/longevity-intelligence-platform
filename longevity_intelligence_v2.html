@@ -9,23 +9,23 @@
   <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f6f6f2;
+      --bg: #f3f2f1;
       --surface: #ffffff;
-      --surface-soft: #faf9fc;
-      --ink: #160f30;
-      --ink-muted: #58526e;
-      --border: #e5e2ee;
-      --accent: #7c3aed;
-      --accent-dark: #5b21b6;
-      --accent-soft: #f3e8ff;
-      --emerald: #059669;
-      --emerald-bg: #dcfce7;
+      --surface-soft: #f8f8f8;
+      --ink: #0b0c0c;
+      --ink-muted: #505a5f;
+      --border: #d2d6da;
+      --accent: #1d70b8;
+      --accent-dark: #003078;
+      --accent-soft: #e8f1f8;
+      --emerald: #00703c;
+      --emerald-bg: #e6f4ec;
       --amber: #b45309;
       --amber-bg: #fef3c7;
       --rose: #be123c;
       --rose-bg: #ffe4e6;
       --radius: 14px;
-      --shadow: 0 8px 28px rgba(22, 15, 48, 0.06);
+      --shadow: 0 8px 28px rgba(11, 12, 12, 0.06);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -71,15 +71,15 @@
     }
     .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
     .btn-primary {
-      background: linear-gradient(135deg, #6d28d9, #9333ea);
+      background: linear-gradient(135deg, #1d70b8, #003078);
       color: #fff;
-      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.25);
+      box-shadow: 0 4px 14px rgba(0, 112, 60, 0.25);
     }
     .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
     .btn-secondary {
       background: var(--surface); color: var(--ink); border-color: var(--border);
     }
-    .btn-secondary:hover { background: var(--surface-soft); border-color: #c9c2dc; }
+    .btn-secondary:hover { background: var(--surface-soft); border-color: #b1b4b6; }
     .btn-sm { padding: 6px 12px; font-size: 12.5px; border-radius: 8px; }
     .btn-ghost { background: transparent; color: var(--ink-muted); }
     .btn-ghost:hover { background: var(--accent-soft); color: var(--accent-dark); }
@@ -89,7 +89,7 @@
       border: 1.5px solid var(--border); background: #fff; color: var(--ink);
       font-size: 14.5px;
     }
-    .input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14); }
+    .input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 112, 60, 0.14); }
 
     /* Brand lockup fallback */
     .logo-img { max-width: 100%; height: auto; display: block; }
@@ -202,17 +202,17 @@
     .ai-trigger-btn {
       display: inline-flex; align-items: center; gap: 10px;
       padding: 8px 16px; border-radius: 999px;
-      background: linear-gradient(135deg, #160f30, #5b21b6);
+      background: linear-gradient(135deg, #0b0c0c, #003078);
       color: #fff; border: none; font-weight: 700; font-size: 13px;
       letter-spacing: 0.04em; cursor: pointer;
-      box-shadow: 0 4px 12px rgba(91, 33, 182, 0.25);
+      box-shadow: 0 4px 12px rgba(0, 48, 120, 0.25);
     }
     .ai-trigger-btn:hover { filter: brightness(1.08); }
 
     .coga-popover {
       display: none; position: absolute; right: 0; top: 54px; width: 300px;
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 16px; box-shadow: 0 14px 36px rgba(22, 15, 48, 0.14); z-index: 60;
+      padding: 16px; box-shadow: 0 14px 36px rgba(11, 12, 12, 0.14); z-index: 60;
     }
     .coga-popover.open { display: block; }
     .coga-grid { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
@@ -271,12 +271,12 @@
     .stat-val { font-size: 28px; font-weight: 800; color: var(--ink); margin-top: 6px; }
 
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
-    .seg-group { display: inline-flex; background: #edeaf6; padding: 3px; border-radius: 10px; gap: 3px; }
+    .seg-group { display: inline-flex; background: #f4f8fb; padding: 3px; border-radius: 10px; gap: 3px; }
     .seg-btn {
       padding: 6px 12px; border: none; border-radius: 7px; font-size: 12.5px; font-weight: 700;
       background: transparent; color: var(--ink-muted); cursor: pointer;
     }
-    .seg-btn.active { background: #fff; color: var(--accent-dark); box-shadow: 0 2px 6px rgba(22,15,48,0.08); }
+    .seg-btn.active { background: #fff; color: var(--accent-dark); box-shadow: 0 2px 6px rgba(11, 12, 12,0.08); }
 
     table.data-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
     table.data-table th {
@@ -284,8 +284,8 @@
       border-bottom: 2px solid var(--border); font-size: 12px; text-transform: uppercase;
       letter-spacing: 0.05em; color: var(--ink-muted); position: sticky; top: 0;
     }
-    table.data-table td { padding: 11px 12px; border-bottom: 1px solid #f0eef6; vertical-align: top; }
-    table.data-table tr:hover td { background: #faf9fd; }
+    table.data-table td { padding: 11px 12px; border-bottom: 1px solid #f4f8fb; vertical-align: top; }
+    table.data-table tr:hover td { background: #f4f8fb; }
 
     .badge {
       display: inline-block; padding: 3px 9px; border-radius: 999px;
@@ -293,12 +293,12 @@
     }
     .badge-ok { background: var(--emerald-bg); color: var(--emerald); }
     .badge-gap { background: var(--amber-bg); color: var(--amber); }
-    .badge-dim { background: #e0e7ff; color: #3730a3; }
+    .badge-dim { background: #e8f1f8; color: #1d70b8; }
     .badge-kpi { background: #d1fae5; color: #065f46; }
-    .badge-int { background: #f3e8ff; color: #6b21a8; }
+    .badge-int { background: #e8f1f8; color: #0f385c; }
 
     .table-scroll { max-height: 540px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; }
-    #v2GraphCanvas { width: 100%; display: none; border: 1px solid var(--border); border-radius: 10px; background: #fcfbfd; }
+    #v2GraphCanvas { width: 100%; display: none; border: 1px solid var(--border); border-radius: 10px; background: #f4f8fb; }
 
     /* Pipeline stages */
     .stage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; margin-top: 16px; }
@@ -306,18 +306,18 @@
       padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-soft); font-size: 12.5px;
     }
     .stage-box.done { background: #ecfdf5; border-color: #a7f3d0; }
-    .stage-box.running { background: #f5f3ff; border-color: #c4b5fd; }
+    .stage-box.running { background: #f0f6fb; border-color: #9cc3e4; }
     .stage-box.error { background: #fff1f2; border-color: #fecdd3; }
 
     /* ==================== AI ASSISTANT DRAWER ==================== */
     .drawer-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(22, 15, 48, 0.28); z-index: 70;
+      display: none; position: fixed; inset: 0; background: rgba(11, 12, 12, 0.28); z-index: 70;
     }
     .drawer-backdrop.open { display: block; }
     .drawer {
       position: fixed; top: 0; right: -460px; width: 440px; max-width: 94vw; height: 100vh;
       background: var(--surface); border-left: 1px solid var(--border); z-index: 80;
-      display: flex; flex-direction: column; box-shadow: -12px 0 36px rgba(22, 15, 48, 0.14);
+      display: flex; flex-direction: column; box-shadow: -12px 0 36px rgba(11, 12, 12, 0.14);
       transition: right 0.22s ease;
     }
     .drawer.open { right: 0; }
@@ -350,7 +350,7 @@
       cursor: pointer; flex-shrink: 0;
     }
     .nav-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(22, 15, 48, 0.35); z-index: 65;
+      display: none; position: fixed; inset: 0; background: rgba(11, 12, 12, 0.35); z-index: 65;
     }
     .nav-backdrop.open { display: block; }
     .sidebar-mobile-head {
@@ -375,7 +375,7 @@
       .app-body { flex-direction: column; }
       .sidebar {
         position: fixed; top: 0; left: -290px; width: 270px; max-width: 82vw; height: 100vh;
-        z-index: 75; box-shadow: 12px 0 36px rgba(22, 15, 48, 0.18);
+        z-index: 75; box-shadow: 12px 0 36px rgba(11, 12, 12, 0.18);
         transition: left 0.22s ease; border-right: 1px solid var(--border); border-bottom: none;
       }
       .sidebar.open { left: 0; }
@@ -416,14 +416,14 @@
     }
 
     .progress-track {
-      width: 100%; height: 10px; background: #edeaf6; border-radius: 999px; overflow: hidden;
+      width: 100%; height: 10px; background: #f4f8fb; border-radius: 999px; overflow: hidden;
     }
     .progress-fill {
       height: 100%; border-radius: 999px;
-      background: linear-gradient(90deg, #6d28d9, #9333ea);
+      background: linear-gradient(90deg, #1d70b8, #003078);
       transition: width 0.35s ease;
     }
-    .progress-fill.emerald { background: linear-gradient(90deg, #059669, #10b981); }
+    .progress-fill.emerald { background: linear-gradient(90deg, #00703c, #10b981); }
     .health-strip {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px;
     }
@@ -441,10 +441,10 @@
     .insight-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .insight-chip {
       padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
-      background: var(--accent-soft); color: var(--accent-dark); border: 1px solid #ddd6fe;
+      background: var(--accent-soft); color: var(--accent-dark); border: 1px solid #b5d2eb;
       cursor: pointer; transition: all 0.15s ease; text-align: left;
     }
-    .insight-chip:hover { background: #e9d5ff; transform: translateY(-1px); }
+    .insight-chip:hover { background: #d2e2f1; transform: translateY(-1px); }
     .confirm-banner {
       display: none; margin-top: 14px; padding: 12px 14px; border-radius: 10px;
       font-size: 13.5px; font-weight: 600;
@@ -458,29 +458,29 @@ select {
   -webkit-appearance: none !important;
   -moz-appearance: none !important;
   background-color: var(--surface, #ffffff) !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2358526e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230b0c0c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important;
   background-position: right 12px center !important;
   background-size: 15px 15px !important;
   padding: 8px 36px 8px 13px !important;
   line-height: 1.3 !important;
   vertical-align: middle !important;
-  border: 1.5px solid var(--border, #e5e2ee) !important;
+  border: 1.5px solid var(--border, #d2d6da) !important;
   border-radius: 10px !important;
-  color: var(--ink, #160f30) !important;
+  color: var(--ink, #0b0c0c) !important;
   font-size: 13.5px !important;
   font-weight: 500 !important;
   cursor: pointer !important;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
 }
 select:hover {
-  border-color: #c9c2dc !important;
-  background-color: var(--surface-soft, #faf9fc) !important;
+  border-color: #b1b4b6 !important;
+  background-color: var(--surface-soft, #f8f8f8) !important;
 }
 select:focus {
   outline: none !important;
-  border-color: var(--accent, #7c3aed) !important;
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14) !important;
+  border-color: var(--accent, #1d70b8) !important;
+  box-shadow: 0 0 0 3px rgba(0, 112, 60, 0.14) !important;
 }
 html.coga-contrast select {
   background-color: #111111 !important;
@@ -489,6 +489,198 @@ html.coga-contrast select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23facc15' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
 }
 
+/* VITAI_CIVIC_THEME_START */
+html:not(.coga-contrast) body {
+  background: #f3f2f1;
+  color: #0b0c0c;
+}
+
+/* Civic Blue top bars across all VITAI apps */
+html:not(.coga-contrast) header,
+html:not(.coga-contrast) .topbar,
+html:not(.coga-contrast) .header {
+  background: #1d70b8 !important;
+  border-bottom: 4px solid #003078 !important;
+  color: #ffffff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html:not(.coga-contrast) header .brand-wordmark-main,
+html:not(.coga-contrast) .topbar .brand-wordmark-main,
+html:not(.coga-contrast) .header-title h1 {
+  color: #ffffff !important;
+}
+
+html:not(.coga-contrast) header .brand-wordmark-sub,
+html:not(.coga-contrast) .topbar .brand-wordmark-sub,
+html:not(.coga-contrast) .header-title p {
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+
+/* Header navigation buttons: crisp on blue, Civic Green on hover */
+html:not(.coga-contrast) header .btn,
+html:not(.coga-contrast) .topbar .btn,
+html:not(.coga-contrast) .topbar .btn-ghost,
+html:not(.coga-contrast) .header .nav-btn {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  color: #ffffff !important;
+}
+
+html:not(.coga-contrast) header .btn:hover,
+html:not(.coga-contrast) .topbar .btn:hover,
+html:not(.coga-contrast) .topbar .btn-ghost:hover,
+html:not(.coga-contrast) .header .nav-btn:hover {
+  background: #00703c !important;
+  border-color: #005a30 !important;
+  color: #ffffff !important;
+}
+
+html:not(.coga-contrast) .header .nav-btn-accent {
+  background: #00703c !important;
+  border-color: #005a30 !important;
+  color: #ffffff !important;
+}
+
+html:not(.coga-contrast) .header .nav-btn-accent:hover {
+  background: #005a30 !important;
+  border-color: #004022 !important;
+}
+
+html:not(.coga-contrast) .header .header-badge {
+  background: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.38) !important;
+  color: #ffffff !important;
+}
+
+html:not(.coga-contrast) header select,
+html:not(.coga-contrast) .topbar select {
+  background-color: #ffffff !important;
+  color: #0b0c0c !important;
+  border-color: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* Primary action buttons: solid Civic Green */
+html:not(.coga-contrast) .btn-primary,
+html:not(.coga-contrast) button.primary {
+  background: #00703c !important;
+  border-color: #005a30 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 0 #002d18 !important;
+}
+
+html:not(.coga-contrast) .btn-primary:hover,
+html:not(.coga-contrast) button.primary:hover {
+  background: #005a30 !important;
+  border-color: #004022 !important;
+  filter: none !important;
+  transform: none !important;
+}
+
+/* Green hover highlights (replaces GOV.UK yellow hover) */
+html:not(.coga-contrast) .btn:hover,
+html:not(.coga-contrast) .btn-secondary:hover,
+html:not(.coga-contrast) .btn-ghost:hover,
+html:not(.coga-contrast) .nav-item:hover,
+html:not(.coga-contrast) .sidebar a:hover,
+html:not(.coga-contrast) .step-tab:hover,
+html:not(.coga-contrast) .setting-card:hover,
+html:not(.coga-contrast) .crit-pill:hover,
+html:not(.coga-contrast) button:not(.primary):not(.voice):not(.score-btn):not(.ai-trigger-btn):not(.vitai-ai-btn):hover {
+  background-color: #e6f4ec !important;
+  border-color: #00703c !important;
+  color: #005a30 !important;
+}
+
+html:not(.coga-contrast) main a:not(.btn):not(.nav-btn),
+html:not(.coga-contrast) .card a:not(.btn):not(.nav-btn) {
+  color: #1d70b8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+html:not(.coga-contrast) main a:not(.btn):not(.nav-btn):hover,
+html:not(.coga-contrast) .card a:not(.btn):not(.nav-btn):hover {
+  background-color: #e6f4ec;
+  color: #005a30;
+  box-shadow: inset 0 -2px 0 #00703c;
+}
+
+/* Green keyboard focus ring */
+html:not(.coga-contrast) :focus-visible,
+html:not(.coga-contrast) input:focus,
+html:not(.coga-contrast) textarea:focus,
+html:not(.coga-contrast) select:focus {
+  border-color: #00703c !important;
+  outline-color: #00703c !important;
+  box-shadow: 0 0 0 3px rgba(0, 112, 60, 0.22) !important;
+}
+/* VITAI_CIVIC_THEME_END */
+
+/* VITAI_CIVIC_EXTRA_HOVER_START */
+html:not(.coga-contrast) [class*="pill"]:hover:not(.active):not(.btn-danger),
+html:not(.coga-contrast) [class*="tab"]:hover:not(.active):not(.btn-danger),
+html:not(.coga-contrast) [class*="folder"]:hover:not(.active):not(.btn-danger),
+html:not(.coga-contrast) button:hover:not(.primary):not(.btn-primary):not(.voice):not(.score-btn):not(.btn-danger):not(.ai-trigger-btn):not(.vitai-ai-btn):not([style*="be123c"]):not([style*="dc2626"]) {
+  background-color: #e6f4ec !important;
+  border-color: #00703c !important;
+  color: #005a30 !important;
+}
+/* VITAI_CIVIC_EXTRA_HOVER_END */
+
+/* VITAI_SHARP_BUTTONS_START */
+/* Remove rounded corners on all buttons across the platform */
+button,
+.btn,
+.nav-btn,
+.score-btn,
+.crit-pill,
+.ai-trigger-btn,
+a.btn,
+a.nav-btn,
+input[type="button"],
+input[type="submit"],
+[role="button"] {
+  border-radius: 0 !important;
+}
+
+/* GOV.UK-style solid green AI Assistant button with sharp corners & white font */
+html:not(.coga-contrast) .topbar button.ai-trigger-btn,
+html:not(.coga-contrast) button.ai-trigger-btn,
+html:not(.coga-contrast) .vitai-ai-btn {
+  background: #00703c !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: 0 3px 0 #002d18 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em;
+  transition: background-color 0.12s ease, transform 0.08s ease;
+}
+
+html:not(.coga-contrast) button.ai-trigger-btn *,
+html:not(.coga-contrast) .vitai-ai-btn * {
+  color: #ffffff !important;
+}
+
+html:not(.coga-contrast) .topbar button.ai-trigger-btn:hover,
+html:not(.coga-contrast) button.ai-trigger-btn:hover,
+html:not(.coga-contrast) .vitai-ai-btn:hover {
+  background: #005a30 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  box-shadow: 0 3px 0 #002d18 !important;
+}
+
+html:not(.coga-contrast) button.ai-trigger-btn:active,
+html:not(.coga-contrast) .vitai-ai-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #002d18 !important;
+}
+/* VITAI_SHARP_BUTTONS_END */
 </style>
 </head>
 <body>
@@ -589,7 +781,7 @@ html.coga-contrast select {
           <span class="coga-full-label">Accessibility (</span>COGA<span class="coga-full-label">)</span>
         </button>
 
-        <button class="ai-trigger-btn" onclick="toggleAiDrawer(true)">
+        <button class="ai-trigger-btn vitai-ai-btn" onclick="toggleAiDrawer(true)">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M12 2a7 7 0 0 1 7 7c0 2.5-1.3 4.7-3.3 6l-.7 3H9l-.7-3A7 7 0 0 1 12 2z"></path>
             <path d="M9 22h6"></path>
@@ -762,7 +954,7 @@ html.coga-contrast select {
               </div>
             </div>
 
-            <div id="v2-nl-qa-bar" style="margin:12px 0;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:#faf9fd;">
+            <div id="v2-nl-qa-bar" style="margin:12px 0;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:#f4f8fb;">
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                 <input id="v2-nl-query" class="input" style="flex:1;min-width:240px;padding:8px 12px;font-size:13px;"
                        placeholder="Ask a graph question, e.g. 'Which interventions improve Digital Inclusion?' or 'Which KPIs are gaps?'"
@@ -771,7 +963,7 @@ html.coga-contrast select {
                 <button id="v2-btn-ask-gemma" class="btn btn-secondary btn-sm" onclick="runV2NlSearch(true)">Ask Gemma</button>
                 <button id="v2-nl-clear" class="btn btn-secondary btn-sm" style="display:none;" onclick="clearV2NlHighlight()">Clear Highlight</button>
               </div>
-              <div id="v2-nl-result" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid #ece8f5;font-size:13px;line-height:1.5;"></div>
+              <div id="v2-nl-result" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid #d2e2f1;font-size:13px;line-height:1.5;"></div>
             </div>
 
             <div id="v2-table-wrap" class="table-scroll"></div>
@@ -1320,7 +1512,7 @@ html.coga-contrast select {
           <thead><tr><th>Dimension</th><th>KPI / Metric (${rows.length})</th><th>Interventions</th><th style="width:100px;">Status</th></tr></thead>
           <tbody>
             ${pageRows.map(r => `<tr style="${v2RowStyle(r)}">
-              <td style="font-weight:700;color:#3730a3;">${r.dims.length ? r.dims.map(d => esc(nName(d))).join(", ") : '<span style="color:#94a3b8;">Unlinked</span>'}</td>
+              <td style="font-weight:700;color:#1d70b8;">${r.dims.length ? r.dims.map(d => esc(nName(d))).join(", ") : '<span style="color:#94a3b8;">Unlinked</span>'}</td>
               <td style="font-weight:600;">${esc(nName(r.kpi))}</td>
               <td style="color:var(--ink-muted);">${r.ints.length ? r.ints.map(i => esc(nName(i))).join("; ") : '<span style="color:#94a3b8;">None yet</span>'}</td>
               <td>${r.isGap ? '<span class="badge badge-gap">Gap</span>' : '<span class="badge badge-ok">Complete</span>'}</td>
@@ -1346,7 +1538,7 @@ html.coga-contrast select {
     function v2RowStyle(r) {
       if (!v2NlHighlightIds) return "";
       const ids = [String(r.kpi.id), ...r.dims.map(d => String(d.id)), ...r.ints.map(i => String(i.id))];
-      return ids.some(id => v2NlHighlightIds.has(id)) ? "background:#f5f3ff;box-shadow:inset 3px 0 0 #7c3aed;" : "";
+      return ids.some(id => v2NlHighlightIds.has(id)) ? "background:#f4f8fb;box-shadow:inset 3px 0 0 #1d70b8;" : "";
     }
 
     function clearV2NlHighlight() {
@@ -1440,7 +1632,7 @@ html.coga-contrast select {
 
       if (resBox) {
         resBox.style.display = "block";
-        const boxStyle = "margin-top:8px;padding:12px 14px;background:#ffffff;border:1px solid #ddd6fe;border-left:4px solid #7c3aed;border-radius:10px;box-shadow:0 2px 6px rgba(124,58,237,0.07);color:#160f30;font-size:13.5px;line-height:1.55;";
+        const boxStyle = "margin-top:8px;padding:12px 14px;background:#ffffff;border:1px solid #d2e2f1;border-left:4px solid #1d70b8;border-radius:10px;box-shadow:0 2px 6px rgba(29, 112, 184,0.07);color:#0b0c0c;font-size:13.5px;line-height:1.55;";
         resBox.innerHTML = `
           <div style="font-size:12.5px;color:#4b5563;">${summary}</div>
           <div id="v2-nl-gemma-ans" style="${useGemma ? boxStyle : 'display:none;'}"></div>
@@ -1500,9 +1692,9 @@ html.coga-contrast select {
 
       ctx.font = "700 11px system-ui, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillStyle = "#3730a3"; ctx.fillText("DIMENSIONS", W * 0.16, 26);
+      ctx.fillStyle = "#1d70b8"; ctx.fillText("DIMENSIONS", W * 0.16, 26);
       ctx.fillStyle = "#065f46"; ctx.fillText("KPIs / METRICS", W * 0.50, 26);
-      ctx.fillStyle = "#6b21a8"; ctx.fillText("INTERVENTIONS", W * 0.84, 26);
+      ctx.fillStyle = "#0f385c"; ctx.fillText("INTERVENTIONS", W * 0.84, 26);
 
       const hasHl = !!(v2NlHighlightIds && v2NlHighlightIds.size);
 
@@ -1513,7 +1705,7 @@ html.coga-contrast select {
         if (!a || !b) return;
         const activeEdge = !hasHl || (v2NlHighlightIds.has(sId) && v2NlHighlightIds.has(tId));
         ctx.strokeStyle = activeEdge
-          ? (hasHl ? "rgba(124, 58, 237, 0.78)" : "rgba(124, 58, 237, 0.22)")
+          ? (hasHl ? "rgba(29, 112, 184, 0.78)" : "rgba(29, 112, 184, 0.22)")
           : "rgba(148, 163, 184, 0.10)";
         ctx.lineWidth = activeEdge && hasHl ? 2.4 : 1.4;
         ctx.beginPath();
@@ -1528,7 +1720,7 @@ html.coga-contrast select {
         const nid = String(node.id);
         const isHl = !hasHl || v2NlHighlightIds.has(nid);
         const t = nType(node);
-        const color = t.includes("dim") ? "#4338ca" : (t.includes("kpi") ? "#059669" : "#7c3aed");
+        const color = t.includes("dim") ? "#0f385c" : (t.includes("kpi") ? "#059669" : "#1d70b8");
         const label = nName(node).slice(0, 32) + (nName(node).length > 32 ? "..." : "");
         ctx.font = "600 12px system-ui, sans-serif";
         const tw = Math.min(230, ctx.measureText(label).width + 26);
@@ -1536,7 +1728,7 @@ html.coga-contrast select {
 
         ctx.save();
         ctx.globalAlpha = isHl ? 1.0 : 0.22;
-        ctx.fillStyle = hasHl && isHl ? "#f5f3ff" : "#ffffff";
+        ctx.fillStyle = hasHl && isHl ? "#f4f8fb" : "#ffffff";
         ctx.strokeStyle = color;
         ctx.lineWidth = hasHl && isHl ? 2.5 : 1.5;
         ctx.beginPath();
@@ -1544,7 +1736,7 @@ html.coga-contrast select {
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = "#160f30";
+        ctx.fillStyle = "#0b0c0c";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(label, x, y);
