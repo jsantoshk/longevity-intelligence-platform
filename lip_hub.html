@@ -461,6 +461,36 @@ html:not(.coga-contrast) .vitai-ai-btn:active {
   border-radius: 50% !important;
 }
 /* VITAI_SHARP_ALL_END */
+
+/* VITAI_HEADER_BRAND_START */
+.topbar .brand-wordmark-sub,
+header .brand-wordmark-sub {
+  display: none !important;
+}
+.topbar .brand-wordmark,
+header .brand-wordmark {
+  display: flex;
+  align-items: center;
+  line-height: 1 !important;
+}
+.topbar .brand-wordmark-main,
+.topbar .brand-wordmark-sm .brand-wordmark-main,
+header .brand-wordmark-main,
+header .brand-wordmark-sm .brand-wordmark-main {
+  font-size: 34px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+  line-height: 1 !important;
+}
+@media (max-width: 540px) {
+  .topbar .brand-wordmark-main,
+  .topbar .brand-wordmark-sm .brand-wordmark-main,
+  header .brand-wordmark-main,
+  header .brand-wordmark-sm .brand-wordmark-main {
+    font-size: 26px !important;
+  }
+}
+/* VITAI_HEADER_BRAND_END */
 </style>
 </head>
 <body>
