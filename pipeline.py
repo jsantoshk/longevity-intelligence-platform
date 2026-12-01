@@ -171,12 +171,80 @@ def read_csv(path: Path) -> tuple[int, str]:
     return 1, "\n".join(lines)
 
 
+def read_docx(path: Path) -> tuple[int, str]:
+    from docx import Document
+    from docx.oxml.table import CT_Tbl
+    from docx.oxml.text.paragraph import CT_P
+    from docx.table import Table
+    from docx.text.paragraph import Paragraph
+
+    log(f"Reading Word document (.docx): {path}")
+    doc = Document(str(path))
+    blocks: list[str] = [f"--- WORD DOCUMENT: {path.name} ---"]
+    para_count = 0
+    table_count = 0
+
+    for child in doc.element.body.iterchildren():
+        if isinstance(child, CT_P):
+            para = Paragraph(child, doc)
+            text = para.text.strip()
+            if not text:
+                continue
+            style_name = (para.style.name if para.style else "") or ""
+            if style_name.lower().startswith("heading"):
+                blocks.append(f"\n## {text}")
+            else:
+                blocks.append(text)
+            para_count += 1
+        elif isinstance(child, CT_Tbl):
+            tbl = Table(child, doc)
+            rows_out: list[str] = []
+            headers: list[str] = []
+            for r_idx, row in enumerate(tbl.rows):
+                seen_tc = set()
+                cells: list[str] = []
+                for cell in row.cells:
+                    tc_id = id(cell._tc)
+                    if tc_id in seen_tc:
+                        continue
+                    seen_tc.add(tc_id)
+                    cells.append(" ".join(cell.text.split()))
+                if not any(cells):
+                    continue
+                if r_idx == 0:
+                    headers = cells
+                    rows_out.append(" | ".join(cells))
+                else:
+                    if headers and len(headers) == len(cells):
+                        pairs = [
+                            f"{headers[i]}: {val}" if headers[i] else val
+                            for i, val in enumerate(cells)
+                            if val
+                        ]
+                        rows_out.append(" | ".join(pairs))
+                    else:
+                        rows_out.append(" | ".join(c for c in cells if c))
+            if rows_out:
+                table_count += 1
+                blocks.append(f"--- TABLE {table_count} ---\n" + "\n".join(rows_out))
+
+    document = "\n\n".join(blocks).strip()
+    est_pages = max(1, (len(document) + 2999) // 3000)
+    log(
+        f"Extracted ~{est_pages} page(s), {para_count} paragraphs, "
+        f"{table_count} tables, {len(document)} characters"
+    )
+    return est_pages, document
+
+
 def read_pdf(path: Path) -> tuple[int, str]:
     suffix = path.suffix.lower()
     if suffix in {".xlsx", ".xlsm"}:
         return read_excel(path)
     if suffix == ".csv":
         return read_csv(path)
+    if suffix == ".docx":
+        return read_docx(path)
     log(f"Reading PDF with pypdf: {path}")
     reader = PdfReader(str(path))
     pages: list[str] = []

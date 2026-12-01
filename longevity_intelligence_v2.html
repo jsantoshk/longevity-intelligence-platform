@@ -1222,7 +1222,7 @@ html:not(.coga-contrast) .vitai-ai-btn:active {
           <div class="page-head">
             <div>
               <h1 class="page-title">Ingest Documents</h1>
-              <p class="page-sub">Upload PDF reports or Excel benchmark workbooks into the 11-stage extraction pipeline and manage ingested files.</p>
+              <p class="page-sub">Upload PDF reports, Word documents (.docx), Excel workbooks, or CSV files into the 11-stage extraction pipeline and manage ingested files.</p>
             </div>
             <button class="btn btn-secondary btn-sm" onclick="loadDocuments()">Refresh List</button>
           </div>
@@ -1230,8 +1230,8 @@ html:not(.coga-contrast) .vitai-ai-btn:active {
           <div class="card">
             <form onsubmit="handleUpload(event)">
               <div class="form-group">
-                <label class="form-label" for="up-file">PDF or Excel File (.pdf, .xlsx)</label>
-                <input id="up-file" class="input" type="file" accept=".pdf,.xlsx,.xls" required />
+                <label class="form-label" for="up-file">Document File (.pdf, .docx, .xlsx, .csv)</label>
+                <input id="up-file" class="input" type="file" accept=".pdf,.docx,.xlsx,.xlsm,.csv" required />
               </div>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px;">
                 <div>

@@ -81,12 +81,17 @@ def main() -> None:
     args = parser.parse_args()
 
     folder = Path(args.dir).expanduser().resolve()
-    pdfs = sorted(folder.glob("*.pdf"))
+    pdfs = sorted(
+        p for p in folder.iterdir()
+        if p.is_file()
+        and not p.name.startswith("~$")
+        and p.suffix.lower() in {".pdf", ".docx", ".xlsx", ".xlsm", ".csv"}
+    )
     if not pdfs:
         print(f"No PDF files found in {folder}")
         sys.exit(1)
 
-    print(f"Found {len(pdfs)} PDF(s) in {folder}. Starting unattended ingestion...")
+    print(f"Found {len(pdfs)} document(s) in {folder}. Starting unattended ingestion...")
     ok = failed = 0
     api_key = args.api_key or load_api_key()
     headers = {"X-API-Key": api_key} if api_key else {}

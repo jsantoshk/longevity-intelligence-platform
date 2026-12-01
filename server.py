@@ -322,6 +322,10 @@ def process_pdf(
             if not data.strip():
                 raise ValueError("CSV file is empty")
             _mark(job_id, 1, "done", "CSV file confirmed")
+        elif ext == ".docx":
+            if not data.startswith(b"PK\x03\x04"):
+                raise ValueError("File is not a valid Word document (.docx)")
+            _mark(job_id, 1, "done", "Word document (.docx) confirmed")
         else:
             raise ValueError(f"Unsupported file type: {ext}")
 
@@ -1146,8 +1150,8 @@ async def upload(
     sector: str = Form(default="General"),
 ):
     name = Path(file.filename or "report.pdf").name
-    if not name.lower().endswith((".pdf", ".xlsx", ".xlsm", ".csv")):
-        raise HTTPException(status_code=400, detail="Upload a PDF, Excel (.xlsx), or CSV file")
+    if not name.lower().endswith((".pdf", ".docx", ".xlsx", ".xlsm", ".csv")):
+        raise HTTPException(status_code=400, detail="Upload a PDF, Word (.docx), Excel (.xlsx), or CSV file")
     job_id = uuid.uuid4().hex
     path = UPLOADS / f"{job_id}_{name}"
     path.write_bytes(await file.read())
