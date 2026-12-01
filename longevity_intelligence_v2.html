@@ -814,21 +814,42 @@ html:not(.coga-contrast) .vitai-ai-btn:active {
   border-radius: 50% !important;
 }
 /* VITAI_SHARP_ALL_END */
-
 /* VITAI_LANDING_CENTER_START */
-.landing-logo-wrap .brand-lockup {
+.landing-logo-wrap .brand-lockup,
+.login-card .brand-lockup {
   justify-content: center;
-  gap: 0;
+  gap: 0 !important;
   text-align: center;
 }
-.landing-logo-wrap .brand-wordmark {
+.landing-logo-wrap .brand-wordmark,
+.login-card .brand-wordmark {
   text-align: center;
 }
 .landing-logo-wrap .brand-wordmark-main {
-  padding-left: 0.06em;
+  font-size: 54px !important;
+  letter-spacing: 0.08em;
+  padding-left: 0.08em;
 }
 .landing-logo-wrap .brand-wordmark-sub {
-  padding-left: 0.28em;
+  font-size: 15px !important;
+  letter-spacing: 0.3em;
+  padding-left: 0.3em;
+  margin-top: 6px;
+}
+.login-card .brand-wordmark-sm .brand-wordmark-main {
+  font-size: 34px !important;
+  letter-spacing: 0.08em;
+  padding-left: 0.08em;
+}
+.login-card .brand-wordmark-sm .brand-wordmark-sub {
+  font-size: 11px !important;
+  letter-spacing: 0.26em;
+  padding-left: 0.26em;
+  margin-top: 4px;
+}
+@media (max-width: 540px) {
+  .landing-logo-wrap .brand-wordmark-main { font-size: 42px !important; }
+  .login-card .brand-wordmark-sm .brand-wordmark-main { font-size: 28px !important; }
 }
 /* VITAI_LANDING_CENTER_END */
 </style>
@@ -873,7 +894,6 @@ html:not(.coga-contrast) .vitai-ai-btn:active {
     <div class="login-card">
       <div class="login-brand">
         <div class="brand-lockup" style="gap:12px;margin-bottom:10px;">
-          <img src="/logo.png" alt="LIP Icon" style="height:48px;width:auto;" />
           <div class="brand-wordmark brand-wordmark-sm">
             <div class="brand-wordmark-main">VITAI</div>
             <div class="brand-wordmark-sub">ELEVATING LIFE</div>
